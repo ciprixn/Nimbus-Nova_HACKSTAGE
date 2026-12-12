@@ -17,7 +17,7 @@ import sys
 from collections import Counter
 
 from .catalog.io import Catalog, Work, Writer
-from .match.engine import BAND_REJECT, BAND_REVIEW, BAND_STRONG, score_pair
+from .match.engine import BAND_REJECT, BAND_REVIEW, BAND_STRONG, WorkIndex, score_pair
 from .match.usage import group_lines
 from .normalize.line import detect_kind, normalize_line
 from .normalize.names import build_lexicon, name_key
@@ -89,10 +89,11 @@ def cmd_match(req: dict) -> dict:
     groups, insufficient = group_lines(norm)
     smin, rmin = float(req.get("strong_min", 10)), float(req.get("review_min", 0))
 
+    index = WorkIndex(works)     # only the works that could pass gate G1 or count as performer-only
     out, performer_only_total = [], 0
     for g in groups:
         cands, performer_only = [], 0
-        for w in works:
+        for w in (works[i] for i in index.candidates(g)):
             c = score_pair(g, w)
             band = _band(c.total, c.gates, smin, rmin)
             if band == BAND_REJECT:

@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from regasit.catalog.io import load_catalog
-from regasit.match.engine import BAND_REJECT, BAND_REVIEW, BAND_STRONG, match_groups, score_pair
-from regasit.match.run import run
+from regasit.match.engine import BAND_REJECT, BAND_REVIEW, BAND_STRONG, WorkIndex, match_groups, score_pair
+from regasit.match.run import load_rows, run
 from regasit.match.usage import group_lines
 from regasit.normalize.line import normalize_line
 from regasit.normalize.names import build_lexicon
@@ -139,3 +139,105 @@ def test_demo_catalog_end_to_end_on_another_real_list():
         for c in r.candidates:
             assert c.level("title") in ("exact", "ge95", "ge85") or \
                 c.level("alt_title") or c.level("writer") in ("full", "surname_initial")
+
+
+# --- candidate index ---------------------------------------------------------
+
+def _reportable(group, work):
+    """A pair a full pass would report at some threshold: a candidate, or a
+    counted performer-only refusal."""
+    c = score_pair(group, work)
+    return "G1" not in c.gates or any(e.field in ("performer", "label") for e in c.evidence)
+
+
+def _brute_force(groups, catalog, top=5):
+    out = []
+    for g in groups:
+        cands, rejected, performer_only = [], 0, 0
+        for w in catalog.works:
+            c = score_pair(g, w)
+            if c.band == BAND_REJECT:
+                rejected += 1
+                if "G1" in c.gates and any(e.field in ("performer", "label") for e in c.evidence):
+                    performer_only += 1
+                continue
+            cands.append(c)
+        cands.sort(key=lambda c: -c.total)
+        out.append(([(c.work.work_no, c.total, c.band, tuple(c.gates)) for c in cands[:top]],
+                    rejected, performer_only))
+    return out
+
+
+def _assert_index_is_lossless(groups, catalog):
+    index = WorkIndex(catalog.works)
+    scored = 0
+    for g in groups:
+        proposed = set(index.candidates(g))
+        scored += len(proposed)
+        missed = [w.work_no for i, w in enumerate(catalog.works) if i not in proposed and _reportable(g, w)]
+        assert not missed, (g.title_core, g.writers, missed)
+    got = [([(c.work.work_no, c.total, c.band, tuple(c.gates)) for c in r.candidates], r.rejected, r.performer_only)
+           for r in match_groups(groups, catalog)]
+    assert got == _brute_force(groups, catalog)
+    return scored
+
+
+def _real_groups(code, catalog):
+    lexicon = build_lexicon(catalog.writer_names())
+    rows = load_rows(str(ROOT / f"data/samples/ucmr-ada-csv/{code}.csv"))
+    return group_lines([normalize_line(r, lexicon) for r in rows])[0]
+
+
+def test_candidate_index_on_fixture_catalogue(catalog):
+    lexicon = build_lexicon(catalog.writer_names())
+    rows = [row("In lipsa ta", "ION POPESCU"), row("In lipsa ta!", "", n="2"), row("Fara tine", "", n="3"),
+            row("", "POPESCU I", n="4"), row("Altceva", "", interpret="TRUPA EXEMPLU", n="5"),
+            row("Altceva", "", producator="CASA EXEMPLU", n="6"), row("Te iubesc", "STAN ELENA", n="7"),
+            row("Mai mult te iubesc", "", n="8"), row("Noapte", "DAN GEORGESCU", interpret="TRUPA EXEMPLU", n="9"),
+            row("Noapte buna", "", n="10"), row("Ceva fara legatura", "NIMENI CUNOSCUT", n="11")]
+    groups, _ = group_lines([normalize_line(r, lexicon) for r in rows])
+    _assert_index_is_lossless(groups, catalog)
+
+
+@pytest.mark.parametrize("code", ["2026-003", "2026-004", "2024-353"])
+def test_candidate_index_on_real_lists(code):
+    catalog = load_catalog(ROOT / "data/demo_catalog/catalog_demo.csv")
+    groups = _real_groups(code, catalog)
+    scored = _assert_index_is_lossless(groups, catalog)
+    assert scored < len(groups) * len(catalog.works) / 4      # and it does skip most pairs
+
+
+def test_candidate_index_on_near_miss_titles():
+    """Works whose titles are small edits of real list titles sit right on the
+    85-point boundary, which is where an index could lose a candidate."""
+    import random
+    from regasit.catalog.io import Catalog, Work, Writer
+    from regasit.normalize.text import parse_title
+
+    base = load_catalog(ROOT / "data/demo_catalog/catalog_demo.csv")
+    groups = [g for g in _real_groups("2026-003", base) if g.title_core]
+    rnd = random.Random(20261212)
+
+    def edit(title):
+        words = title.split()
+        kind = rnd.randrange(5)
+        if kind == 0 and len(title) > 3:
+            i = rnd.randrange(len(title))
+            return title[:i] + title[i + 1:]                      # drop a character
+        if kind == 1 and len(words) > 1:
+            rnd.shuffle(words)
+            return " ".join(words)                                 # reorder the words
+        if kind == 2:
+            return title + " " + rnd.choice(["live", "remix", "mea", "2"])   # add a word
+        if kind == 3 and len(title) > 3:
+            i = rnd.randrange(len(title))
+            return title[:i] + rnd.choice("aeiou") + title[i + 1:]  # change a character
+        return title[: max(2, len(title) * 2 // 3)]                # cut the end off
+
+    works = []
+    for n, g in enumerate(groups[:160]):
+        works.append(Work(work_no=f"N{n}", title=parse_title(edit(g.title_core)),
+                          alt_titles=[parse_title(edit(g.title_core))] if n % 3 == 0 else [],
+                          writers=[Writer(last_name="Autor Inventat")]))
+    catalog = Catalog(works=works, warnings=[], is_demo=False)
+    _assert_index_is_lossless(groups, catalog)

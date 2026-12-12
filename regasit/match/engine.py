@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from rapidfuzz import fuzz
+from rapidfuzz import fuzz, process
 from rapidfuzz.distance import JaroWinkler
 
 from ..catalog.io import Catalog, Work, Writer
@@ -37,6 +37,7 @@ LABEL_WEIGHT = 1.0
 FUZZY_NAME_MIN = 0.92
 
 _TITLE_STRONG = ("exact", "ge95", "ge85")
+BLOCK_TITLE_MIN = 85.0     # the lowest title score that counts as title evidence ("ge85")
 _WRITER_STRONG = ("full", "surname_initial")
 
 BAND_STRONG, BAND_REVIEW, BAND_REJECT = "STRONG", "REVIEW", "REJECT"
@@ -203,14 +204,80 @@ def score_pair(group: UsageGroup, work: Work) -> Candidate:
     return Candidate(work, total, band, ev, gates)
 
 
+class WorkIndex:
+    """Candidate generation: the works that score_pair could report for a group.
+
+    score_pair only reports a pair when the title is strong (exact or >= 85),
+    an alternative title agrees, or a writer agrees in full or on surname
+    plus initial; a pair refused by gate G1 is still counted when a performer
+    or the label agrees. Every other pair is a G1 rejection with nothing to
+    count. The index returns a superset of the reportable pairs, so skipping
+    the rest changes no result; score_pair still decides every candidate.
+    """
+
+    def __init__(self, works: list[Work]):
+        self.works = works
+        self._title: dict[str, set[int]] = {}        # main and alternative titles, by core
+        self._compact: dict[str, set[int]] = {}
+        self._writer: dict[str, set[int]] = {}       # full name keys
+        self._initial: dict[str, set[int]] = {}      # surname + initial keys
+        self._performer: dict[str, set[int]] = {}
+        self._label: dict[str, set[int]] = {}
+        for i, w in enumerate(works):
+            for t in (w.title, *w.alt_titles):
+                if t.core:
+                    self._title.setdefault(t.core, set()).add(i)
+                    self._compact.setdefault(t.compact, set()).add(i)
+            for x in w.writers:
+                self._writer.setdefault(x.key, set()).add(i)
+                for k in x.surname_initial_keys:
+                    self._initial.setdefault(k, set()).add(i)
+            for p in w.performers:
+                self._performer.setdefault(p, set()).add(i)
+            if w.label:
+                self._label.setdefault(w.label, set()).add(i)
+        self._titles = list(self._title)
+        self._title_hits: dict[str, frozenset[int]] = {}
+
+    def _by_title(self, core: str) -> frozenset[int]:
+        hit = self._title_hits.get(core)
+        if hit is None:
+            found: set[int] = set()
+            # The two scorers of _title_score, run in C over every catalogue title.
+            for scorer in (fuzz.ratio, fuzz.token_sort_ratio):
+                for _, _, j in process.extract(core, self._titles, scorer=scorer, processor=None,
+                                               limit=None, score_cutoff=BLOCK_TITLE_MIN):
+                    found |= self._title[self._titles[j]]
+            hit = self._title_hits[core] = frozenset(found)
+        return hit
+
+    def candidates(self, group: UsageGroup) -> list[int]:
+        """Positions in `works`, in catalogue order."""
+        found: set[int] = set()
+        if group.title_core:
+            found |= self._by_title(group.title_core)
+            found |= self._compact.get(group.title_compact, set())
+        for u in group.writers:
+            found |= self._writer.get(name_key(u), set())
+            for k in surname_initial_keys(u):
+                found |= self._initial.get(k, set())
+        for p in group.performers:
+            found |= self._performer.get(name_key(p), set())
+        if group.label:
+            found |= self._label.get(group.label, set())
+        return sorted(found)
+
+
 def match_groups(groups: list[UsageGroup], catalog: Catalog, top: int = 5) -> list[GroupResult]:
-    """Brute force over every (group, work) pair. Fine for a few thousand
-    groups against a few thousand works; a larger catalogue needs blocking."""
+    """Scores each group against the works WorkIndex proposes. The works it
+    leaves out are rejections by construction and are counted as such."""
+    index = WorkIndex(catalog.works)
     results = []
     for g in groups:
-        res = GroupResult(group=g, candidates=[])
-        for work in catalog.works:
-            c = score_pair(g, work)
+        proposed = index.candidates(g)
+        res = GroupResult(group=g, candidates=[], rejected=len(catalog.works) - len(proposed))
+        for i in proposed:
+            c = score_pair(g, catalog.works[i])
             if c.band == BAND_REJECT:
                 res.rejected += 1
                 if "G1" in c.gates and any(e.field in ("performer", "label") for e in c.evidence):
