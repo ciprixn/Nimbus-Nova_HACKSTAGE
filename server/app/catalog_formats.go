@@ -27,8 +27,10 @@ import (
 
 const (
 	maxCatalogRows  = 200000
-	maxSheetBytes   = 256 << 20 // uncompressed size of one workbook part
-	headerSearchTop = 15        // the header may sit under a title block
+	maxCatalogCols  = 256      // a catalogue has a dozen columns; cells further right are ignored
+	maxCatalogCells = 2000000  // bounds memory whatever the sheet claims
+	maxSheetBytes   = 64 << 20 // uncompressed size of one workbook part
+	headerSearchTop = 15       // the header may sit under a title block
 )
 
 var cp1250 = [128]rune{
@@ -350,7 +352,7 @@ func sheetRows(sheet []byte, shared []string) ([][]string, error) {
 	var rows [][]string
 	var row []string
 	var val strings.Builder
-	col, ctype, inV, inIS := -1, "", false, false
+	col, ctype, inV, inIS, cells := -1, "", false, false, 0
 	for {
 		tok, err := d.Token()
 		if err == io.EOF {
@@ -394,8 +396,13 @@ func sheetRows(sheet []byte, shared []string) ([][]string, error) {
 				case "", "n":
 					s = plainNumber(s)
 				}
-				if col > 16383 {
-					return nil, badExcel()
+				// A cell far to the right would make every row allocate up to
+				// that column, so it is dropped instead of padded to.
+				if col >= maxCatalogCols || s == "" {
+					continue
+				}
+				if cells++; cells > maxCatalogCells {
+					return nil, fail(422, "bad_file", "Fișierul Excel are prea multe celule completate. Păstrează doar foaia cu catalogul.")
 				}
 				for len(row) <= col {
 					row = append(row, "")

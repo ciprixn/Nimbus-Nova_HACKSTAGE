@@ -204,6 +204,42 @@ func TestParseCatalogXLSX(t *testing.T) {
 	}
 }
 
+// A cell in the last Excel column must not make each row allocate 16,384 cells.
+func TestParseCatalogXLSXIgnoresFarColumns(t *testing.T) {
+	var sheet strings.Builder
+	sheet.WriteString(`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>`)
+	sheet.WriteString(`<row r="1"><c r="A1" t="inlineStr"><is><t>Titlu</t></is></c><c r="B1" t="inlineStr"><is><t>Autor</t></is></c></row>`)
+	sheet.WriteString(`<row r="2"><c r="A2" t="inlineStr"><is><t>Drum lung</t></is></c><c r="B2" t="inlineStr"><is><t>Ion Popescu</t></is></c><c r="XFD2"><v>1</v></c></row>`)
+	sheet.WriteString(`</sheetData></worksheet>`)
+	rows, err := readXLSX(xlsx(t, sheet.String(), `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range rows {
+		if len(r) > maxCatalogCols {
+			t.Fatalf("row has %d cells", len(r))
+		}
+	}
+	works, _, err := ParseCatalog(xlsx(t, sheet.String(), `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>`))
+	if err != nil || len(works) != 1 || works[0].Writers[0].LastName != "Ion Popescu" {
+		t.Fatalf("err=%v works=%+v", err, works)
+	}
+}
+
+func TestParseCatalogXLSXCellLimit(t *testing.T) {
+	var sheet strings.Builder
+	sheet.WriteString(`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>`)
+	row := strings.Repeat(`<c><v>1</v></c>`, maxCatalogCols)
+	for i := 0; i <= maxCatalogCells/maxCatalogCols; i++ {
+		sheet.WriteString("<row>" + row + "</row>")
+	}
+	sheet.WriteString(`</sheetData></worksheet>`)
+	_, err := readXLSX(xlsx(t, sheet.String(), `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>`))
+	if errCode(err) != "bad_file" {
+		t.Fatalf("got %v, want bad_file", err)
+	}
+}
+
 func TestParseCatalogRejects(t *testing.T) {
 	for name, tc := range map[string]struct {
 		data []byte
