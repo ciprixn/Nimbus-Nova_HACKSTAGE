@@ -1,0 +1,19 @@
+[Unit]
+Description=Regasit API (Go) + Python engine
+After=network.target
+
+[Service]
+User=regasit
+Group=regasit
+EnvironmentFile=/opt/regasit/env
+Environment=REGASIT_ROOT=/opt/regasit/src REGASIT_DATA=/opt/regasit/var REGASIT_PYTHON=/opt/regasit/venv/bin/python REGASIT_ADDR=127.0.0.1:8096
+ExecStart=/opt/regasit/bin/regasit serve
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/regasit/var
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

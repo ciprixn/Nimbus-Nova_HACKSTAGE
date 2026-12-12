@@ -1,0 +1,7 @@
+[Unit]
+Description=Regasit deploy (pull origin/main, build, restart)
+
+[Service]
+Type=oneshot
+ExecStart=/opt/regasit/src/deploy/deploy.sh
+TimeoutStartSec=1800

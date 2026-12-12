@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Pull origin/main and (re)build + restart Regăsit on the VPS. Run as root by
+# regasit-deploy.service (started by the push hook) or by hand:
+#   FORCE=1 /opt/regasit/src/deploy/deploy.sh
+set -euo pipefail
+APP=/opt/regasit
+SRC=$APP/src
+exec 9>/run/regasit-deploy.lock
+flock -n 9 || { echo "deploy already running"; exit 0; }
+
+cd "$SRC"
+git fetch -q origin main
+NEW=$(git rev-parse origin/main)
+CUR=$(cat "$APP/deployed" 2>/dev/null || true)
+if [[ "$NEW" == "$CUR" && "${FORCE:-}" != 1 ]]; then echo "up to date ($NEW)"; exit 0; fi
+git reset -q --hard "$NEW"
+echo "deploying $NEW"
+
+# engine (Python)
+[[ -x $APP/venv/bin/python ]] || python3 -m venv "$APP/venv"
+"$APP/venv/bin/pip" install -q --upgrade pip
+"$APP/venv/bin/pip" install -q -e "$SRC"
+
+# API (Go); GOTOOLCHAIN=auto fetches the version go.mod asks for
+export PATH=/opt/go1.25/bin:$PATH GOTOOLCHAIN=auto GOFLAGS=-mod=mod GOPATH=/root/go
+(cd server && go build -trimpath -ldflags "-s -w -X regasit/server/app.Version=$NEW" -o "$APP/bin/regasit.new" ./cmd/regasit)
+
+# front end (Next.js), only once web/ is on main
+if [[ -f web/package.json ]]; then
+  (cd web && npm ci --no-audit --no-fund && NEXT_PUBLIC_API=/api/v1 npm run build)
+  chown -R regasit:regasit web/.next
+fi
+
+install -m 755 "$APP/bin/regasit.new" "$APP/bin/regasit" && rm -f "$APP/bin/regasit.new"
+cp deploy/regasit-*.service /etc/systemd/system/
+systemctl daemon-reload
+# first run: create the demo logins (password from REGASIT_SEED_PASSWORD in /opt/regasit/env)
+if [[ ! -f $APP/var/regasit.db ]]; then
+  sudo -u regasit env $(grep -v '^#' "$APP/env" | xargs) REGASIT_ROOT="$SRC" REGASIT_DATA="$APP/var" \
+    REGASIT_PYTHON="$APP/venv/bin/python" "$APP/bin/regasit" seed
+fi
+systemctl restart regasit-api
+[[ -f web/package.json ]] && systemctl enable --now regasit-web && systemctl restart regasit-web
+echo "$NEW" > "$APP/deployed"
+echo "deployed $NEW"

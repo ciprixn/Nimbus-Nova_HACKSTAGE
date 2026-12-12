@@ -1,0 +1,11 @@
+[Unit]
+Description=Regasit push hook (starts regasit-deploy.service)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/regasit/src/deploy/hook.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
