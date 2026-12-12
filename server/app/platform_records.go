@@ -67,7 +67,7 @@ func (a *App) records(w http.ResponseWriter, r *http.Request, u *User) error {
 	}
 	if s := q.Get("account"); s != "" {
 		id, err := strconv.ParseInt(s, 10, 64)
-		if err != nil || !strings.Contains(view.query, ".account_id,") || kind == "accounts" {
+		if err != nil || kind == "accounts" || kind == "ledger" || kind == "operations" || kind == "requests" {
 			return invalid("account")
 		}
 		from += " AND account_id=?"

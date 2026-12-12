@@ -33,7 +33,7 @@ const REST: Item[] = [
 export function extraNav(me: Me): Item[] {
   const out = [...REST];
   if (me.home_account?.type === "manager") out.push({ href: "/app/artisti", label: "Autorii mei", icon: I.people });
-  if (me.user.role === "admin" || me.user.is_superuser) out.push({ href: "/app/admin", label: "Administrare", icon: I.cog });
+  if (me.user.role === "admin" && !me.user.is_superuser) out.push({ href: "/app/echipa", label: "Echipă și setări", icon: I.cog });
   return out;
 }
 
@@ -71,6 +71,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const isManager = me.home_account?.type === "manager";
   const acting = isManager ? getAuthor() : null;
   const logout = () => {
+    void api("/auth/logout", { method: "POST" }).catch(() => undefined);
     setAuthor(null);
     setToken(null);
     router.replace("/login");

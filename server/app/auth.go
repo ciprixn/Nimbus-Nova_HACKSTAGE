@@ -20,7 +20,7 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) error {
 	if b.Name == "" || len(b.Name) > 200 {
 		bad = append(bad, "name")
 	}
-	if len(b.Password) < 8 || len(b.Password) > 200 {
+	if len(b.Password) < 8 || len(b.Password) > 72 {
 		bad = append(bad, "password")
 	}
 	if b.AccountType != "publisher" && b.AccountType != "author" && b.AccountType != "manager" {

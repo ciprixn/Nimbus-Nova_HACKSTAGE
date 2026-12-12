@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { post, setToken } from "@/lib/api";
+import { post, setToken, setAuthor, type User } from "@/lib/api";
 import { btnPrimary, ErrorBox, input } from "@/components/ui";
 import { AuthShell } from "@/components/auth";
 
@@ -18,7 +18,13 @@ export default function LoginPage() {
     setBusy(true);
     setError(null);
     try {
-      const res = await post<{ token: string }>("/auth/login", { email, password });
+      const res = await post<{ token: string; user: User }>("/auth/login", { email, password });
+      if (res.user.is_superuser) {
+        sessionStorage.setItem("regasit_platform", res.token);
+        router.replace("/admin");
+        return;
+      }
+      setAuthor(null);
       setToken(res.token);
       router.replace("/app");
     } catch (err) {

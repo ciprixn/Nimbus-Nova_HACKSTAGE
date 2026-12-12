@@ -1,4 +1,5 @@
 "use client";
+import Support from "@/components/support";
 import { useState } from "react";
 import { deleteAccount, download } from "@/lib/api";
 import { btnDanger, btnGhost, Card, ErrorBox, PageTitle } from "@/components/ui";
@@ -61,6 +62,8 @@ export default function AccountPage() {
             {busy === "export" ? "Se pregătește…" : "Descarcă datele mele"}
           </button>
         </Card>
+
+        <Support />
 
         <Card className="border-rose-200 p-5">
           <h2 className="font-display text-lg text-zinc-900">Șterge contul</h2>

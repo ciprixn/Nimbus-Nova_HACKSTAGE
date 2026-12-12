@@ -24,10 +24,11 @@ export default function Privacy() {
           <li><strong>Listele încărcate:</strong> PDF-urile publice „Neidentificate” de la UCMR-ADA și rândurile citite din ele.</li>
           <li><strong>Deciziile tale:</strong> ce potrivire ai confirmat sau respins, cine și când. Jurnalul acesta nu poate fi rescris, ca orice decizie să poată fi verificată ulterior.</li>
           <li><strong>Dosarele de revendicare</strong> pregătite din potrivirile confirmate.</li>
+          <li><strong>Suport și acces:</strong> tichetele trimise și răspunsurile, sesiunile de autentificare și istoricul operațiunilor administrative. Tichetele se șterg odată cu utilizatorul.</li>
           <li><strong>Răspunsul unui autor</strong> la linkul de confirmare: răspunsul ales, comentariul (dacă scrie unul) și momentul. Autorul nu își face cont.</li>
         </ul>
         <p>Nu cerem și nu păstrăm date bancare, acte de identitate sau CNP. Aplicația nu înregistrează adresa IP.</p>
-        <p>Serverul ține un jurnal tehnic al cererilor: metoda, calea, codul de răspuns și durata, fără adresa IP și fără conținutul cererii. Calea unui link de confirmare apare în acest jurnal.</p>
+        <p>Serverul ține un jurnal tehnic al cererilor: metoda, calea, codul de răspuns și durata, fără adresa IP și fără conținutul cererii. În consola tehnică se păstrează aproximativ ultimele 10.000 de cereri, cu identificatorii și linkurile de confirmare mascate.</p>
       </Section>
 
       <Section n="03" title="De ce le folosim">
@@ -43,7 +44,7 @@ export default function Privacy() {
 
       <Section n="04" title="Cine mai vede datele">
         <p>
-          Doar utilizatorii din contul tău. Un manager vede datele autorilor pe care îi reprezintă. Un autor care primește un link de
+          Utilizatorii din contul tău au acces potrivit rolului lor. Pentru operare și suport, administratorul platformei poate consulta conturile, cataloagele, starea procesărilor, deciziile și tichetele trimise. Un manager vede datele autorilor pe care îi reprezintă. Un autor care primește un link de
           confirmare vede doar titlul operei, autorii și cotele ei.
         </p>
         <p>
@@ -60,6 +61,7 @@ export default function Privacy() {
         <p>În stocarea locală a browserului tău păstrăm doar ce e nevoie pentru funcționare:</p>
         <ul>
           <li><code>regasit_token</code>: cheia care te ține conectat. Dispare când ieși din cont.</li>
+          <li><code>regasit_platform</code> se păstrează separat în fila consolei de administrare. Sesiunea expiră după 8 ore.</li>
           <li><code>regasit_author</code>: autorul pentru care lucrezi acum, dacă ești manager.</li>
           <li><code>regasit_theme</code>, <code>regasit_palette</code> și <code>regasit_motion</code>: doar dacă schimbi tema, culorile sau animațiile, ca alegerea să rămână la următoarea vizită.</li>
         </ul>
