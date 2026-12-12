@@ -1,0 +1,87 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { upload, type Page, type Source } from "@/lib/api";
+import { useApi } from "@/lib/useApi";
+import { CHECK, KIND, SOURCE_STATUS, t } from "@/lib/ro";
+import { btnPrimary, Card, Chip, Empty, ErrorBox, PageTitle } from "@/components/ui";
+
+const tone = (s: Source["status"]) => (s === "parsed" ? "green" : s === "parsing" ? "blue" : "red");
+
+export default function SourcesPage() {
+  const { data, error, reload } = useApi<Page<Source>>("/sources");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [upError, setUpError] = useState<string | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
+
+  const parsing = data?.items.some((s) => s.status === "parsing");
+  useEffect(() => {
+    if (!parsing) return;
+    const id = setInterval(reload, 1500);
+    return () => clearInterval(id);
+  }, [parsing, reload]);
+
+  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    setUpError(null);
+    try {
+      await upload<Source>("/sources", file);
+      await reload();
+    } catch (err) {
+      setUpError(err instanceof Error ? err.message : "Eroare");
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  return (
+    <>
+      <PageTitle
+        title="Liste UCMR-ADA"
+        sub="Încarcă PDF-urile „Neidentificate” descărcate de pe ucmr-ada.ro. Fiecare fișier este verificat înainte de import."
+        action={
+          <>
+            <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={onFile} />
+            <button className={btnPrimary} disabled={busy} onClick={() => fileRef.current?.click()}>
+              {busy ? "Se încarcă…" : "Încarcă PDF"}
+            </button>
+          </>
+        }
+      />
+      {error && <ErrorBox>{error}</ErrorBox>}
+      {upError && <ErrorBox>{upError}</ErrorBox>}
+      {data && data.items.length === 0 && <Empty>Nicio listă încărcată încă.</Empty>}
+
+      <div className="space-y-3">
+        {data?.items.map((s) => (
+          <Card key={s.id} className="p-4">
+            <button className="flex w-full flex-wrap items-center justify-between gap-2 text-left" onClick={() => setOpen(open === s.id ? null : s.id)}>
+              <div>
+                <div className="font-medium text-zinc-900">Neidentificate {s.code || s.filename}</div>
+                <div className="text-sm text-zinc-500">
+                  {t(KIND, s.kind)} · {s.rows ?? "–"} rânduri · {s.pages ?? "–"} pagini · {new Date(s.uploaded_at).toLocaleString("ro-RO")}
+                </div>
+              </div>
+              <Chip tone={tone(s.status)}>{t(SOURCE_STATUS, s.status)}</Chip>
+            </button>
+            {s.error && <div className="mt-3"><ErrorBox>{s.error}</ErrorBox></div>}
+            {open === s.id && s.checks.length > 0 && (
+              <ul className="mt-3 space-y-1 border-t border-zinc-100 pt-3 text-sm">
+                {s.checks.map((c) => (
+                  <li key={c.name} className="flex items-start gap-2">
+                    <span className={c.ok ? "text-emerald-600" : c.blocking ? "text-rose-600" : "text-amber-600"}>{c.ok ? "✓" : c.blocking ? "✕" : "!"}</span>
+                    <span className="text-zinc-700">{t(CHECK, c.name)}</span>
+                    {c.detail && <span className="text-zinc-400">{c.detail}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        ))}
+      </div>
+    </>
+  );
+}

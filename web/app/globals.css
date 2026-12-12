@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: #fafafa;
+  color: #18181b;
+}
+
+kbd {
+  border: 1px solid #d4d4d8;
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-family: var(--font-geist-mono);
+  background: #fff;
+  color: #52525b;
+}
