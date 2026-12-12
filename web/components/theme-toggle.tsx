@@ -3,12 +3,8 @@ import { useSyncExternalStore } from "react";
 import { MOTION_KEY, motionOn, subscribeMotion } from "@/lib/motion-pref";
 
 const THEME_KEY = "regasit_theme";
-const PALETTE_KEY = "regasit_palette";
-const PALETTES = ["festival", "tropic", "cherry"] as const;
-const PALETTE_NAMES: Record<string, string> = { festival: "Cobalt", tropic: "Pădure", cherry: "Carmin" };
-
-/** Runs before first paint (inlined in <head>): saved theme, saved palette, and whether motion is on. */
-export const themeScript = `try{var d=document.documentElement,s=localStorage;if(s.getItem("${THEME_KEY}")==="dark")d.dataset.theme="dark";var p=s.getItem("${PALETTE_KEY}");if(p)d.dataset.palette=p;var m=s.getItem("${MOTION_KEY}");if(m==="off"||(m!=="on"&&matchMedia("(prefers-reduced-motion: reduce)").matches))d.dataset.motion="off"}catch(e){}`;
+/** Runs before first paint (inlined in <head>): saved theme, and whether motion is on. */
+export const themeScript = `try{var d=document.documentElement,s=localStorage;if(s.getItem("${THEME_KEY}")==="dark")d.dataset.theme="dark";var m=s.getItem("${MOTION_KEY}");if(m==="off"||(m!=="on"&&matchMedia("(prefers-reduced-motion: reduce)").matches))d.dataset.motion="off"}catch(e){}`;
 
 function syncThemeColor() {
   const surface = getComputedStyle(document.documentElement).getPropertyValue("--surface").trim();
@@ -35,31 +31,6 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
         <circle cx="12" cy="12" r="8.5" />
         <path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none" />
       </svg>
-    </button>
-  );
-}
-
-/** Cycles through the colour palettes. The three dots always show the current one. */
-export function PaletteToggle({ className = "" }: { className?: string }) {
-  function next() {
-    const root = document.documentElement;
-    const now = PALETTES.indexOf((root.dataset.palette ?? "festival") as (typeof PALETTES)[number]);
-    const to = PALETTES[(now + 1) % PALETTES.length];
-    if (to === "festival") delete root.dataset.palette;
-    else root.dataset.palette = to;
-    syncThemeColor();
-    try {
-      if (to === "festival") localStorage.removeItem(PALETTE_KEY);
-      else localStorage.setItem(PALETTE_KEY, to);
-    } catch {}
-  }
-  return (
-    <button type="button" onClick={next} aria-label={`Schimbă culorile (${PALETTES.map((p) => PALETTE_NAMES[p]).join(", ")})`} title="Schimbă culorile" className={`${iconBtn} ${className}`}>
-      <span aria-hidden className="flex -space-x-1">
-        <span className="h-3 w-3 rounded-full bg-pop1 ring-2 ring-bg" />
-        <span className="h-3 w-3 rounded-full bg-pop2 ring-2 ring-bg" />
-        <span className="h-3 w-3 rounded-full bg-pop3 ring-2 ring-bg" />
-      </span>
     </button>
   );
 }

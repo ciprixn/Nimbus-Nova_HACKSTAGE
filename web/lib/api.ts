@@ -1,13 +1,16 @@
+import { localPreview } from "./preview";
+
 // Client for the Regăsit API (contract in docs/SPLIT.md).
 
 export const API = process.env.NEXT_PUBLIC_API ?? "http://localhost:8000/api/v1";
+const storage = () => localPreview ? window.sessionStorage : window.localStorage;
 const TOKEN_KEY = "regasit_token";
 
 export const getToken = () =>
-  typeof window === "undefined" ? null : window.localStorage.getItem(TOKEN_KEY);
+  typeof window === "undefined" ? null : storage().getItem(TOKEN_KEY);
 export const setToken = (t: string | null) => {
-  if (t) window.localStorage.setItem(TOKEN_KEY, t);
-  else window.localStorage.removeItem(TOKEN_KEY);
+  if (t) storage().setItem(TOKEN_KEY, t);
+  else storage().removeItem(TOKEN_KEY);
 };
 
 export class ApiError extends Error {
@@ -20,14 +23,14 @@ const AUTHOR_KEY = "regasit_author";
 export const getAuthor = (): { id: number; name: string } | null => {
   if (typeof window === "undefined") return null;
   try {
-    return JSON.parse(window.localStorage.getItem(AUTHOR_KEY) ?? "null");
+    return JSON.parse(storage().getItem(AUTHOR_KEY) ?? "null");
   } catch {
     return null;
   }
 };
 export const setAuthor = (a: { id: number; name: string } | null) => {
-  if (a) window.localStorage.setItem(AUTHOR_KEY, JSON.stringify(a));
-  else window.localStorage.removeItem(AUTHOR_KEY);
+  if (a) storage().setItem(AUTHOR_KEY, JSON.stringify(a));
+  else storage().removeItem(AUTHOR_KEY);
 };
 
 // A manager acts for one author at a time: scoped requests carry ?author_id=.

@@ -1,10 +1,10 @@
 .auth-art em,
 .dashboard-intro em {
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--ff-display);
+  font-style: normal;
   letter-spacing: -0.055em;
-  font-weight: 440;
-  font-size: 1.11em;
+  font-weight: 775;
+  font-size: 1.02em;
   color: var(--primary);
 }
 .brand {
@@ -22,18 +22,18 @@
   container-type: inline-size;
   --cover: var(--p2);
   --print: #f9f6ec;
-  --label: #ffaf52;
+  --label: var(--p1);
   isolation: isolate;
 }
 .record-art.cover-1 {
-  --cover: #f8983a;
+  --cover: var(--p1);
   --print: #30241f;
   --label: #eee6d4;
 }
 .record-art.cover-2 {
-  --cover: #143d34;
-  --print: #daef9b;
-  --label: #dbef9b;
+  --cover: var(--pal-dark);
+  --print: var(--pal-light);
+  --label: var(--p1);
 }
 .lp {
   position: absolute;
@@ -90,7 +90,7 @@
   border-radius: 100%;
   background: var(--label);
   color: #161719;
-  font: 600 1.2cqw var(--ff-mono);
+  font: 600 1.55cqw var(--ff-sans);
   transform: rotate(75deg);
 }
 .record-label b {
@@ -141,7 +141,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font: 1.55cqw var(--ff-mono);
+  font: 600 1.8cqw var(--ff-sans);
   text-align: right;
 }
 .print-top span:first-child {
@@ -154,12 +154,10 @@
   font: 600 2.2cqw var(--ff-sans);
 }
 .print-bottom strong {
-  font: italic 500 6.3cqw/0.8 var(--serif);
+  font: 750 5.7cqw/0.8 var(--ff-display);
   letter-spacing: -0.06em;
 }
-:root {
-  --serif: "Newsreader Variable", Georgia, serif;
-}
+
 .auth-page,
 .workspace {
   width: min(91%, 1360px);
@@ -173,7 +171,6 @@
 .work-footer,
 .work-user,
 .work-menu > a,
-.work-kicker,
 .work-note,
 .track,
 .work-top nav {
@@ -415,13 +412,7 @@
   margin: 26px 0;
 }
 .dashboard-intro em {
-  color: #fff7e2;
-}
-.work-kicker {
-  font: 500 11px/1.6 var(--ff-mono);
-  gap: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--p1);
 }
 .dashboard-intro .btn {
   color: #151a20;
@@ -485,8 +476,8 @@
   color: #84480d;
 }
 .track:nth-child(3n + 1) > span {
-  background: #d3eddf;
-  color: #076145;
+  background: var(--color-zinc-100);
+  color: var(--fg);
 }
 .track div {
   min-width: 0;
@@ -570,7 +561,7 @@
   color: #242222;
 }
 .track-list .card:nth-child(3n) .mini {
-  background: #134a42;
+  background: var(--pal-dark);
 }
 .source-icon {
   background: var(--color-zinc-100);
@@ -598,8 +589,8 @@
 }
 .policy h1,
 .confirmation h1 {
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--ff-display);
+  font-style: normal;
   letter-spacing: -0.045em;
   font-size: clamp(40px, 6vw, 82px);
   font-weight: 500;
@@ -612,7 +603,7 @@
   font-weight: 700;
 }
 .policy section > p {
-  font: 14px var(--ff-mono);
+  font: 650 16px var(--ff-sans);
   color: var(--primary);
 }
 .confirmation {

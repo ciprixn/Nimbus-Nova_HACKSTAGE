@@ -17,8 +17,8 @@
 }
 
 :root{
- --ff-display:"Manrope Variable", sans-serif; --ff-sans:"Manrope Variable",sans-serif;
- --ff-mono:"IBM Plex Mono",monospace; --serif:"Newsreader Variable", Georgia,serif;
+ --ff-display:"Bricolage Grotesque Variable", sans-serif; --ff-sans:"DM Sans Variable",sans-serif;
+ --ff-mono:"IBM Plex Mono",monospace;
  --pal-dark:#17191e;--pal-light:#f7f6f1;
  --p1:#ffb85b;--on-p1:#201607;--p1-text:#2449ca;
  --p2:#244cde;--on-p2:#fff;
@@ -26,21 +26,19 @@
  --ease-out:cubic-bezier(.22,1,.36,1);--ease-in-out:ease-in-out;
  --radius-md:8px;--radius-lg:10px;--radius-xl:16px;--radius-2xl:24px;
 }
-:root[data-palette="tropic"]{--pal-dark:#132820;--pal-light:#f4f7ef;--p2:#056b52;--p1-text:#056b52;--p3:#9cddc5;--p3-text:#056b52;--on-p3:#092b21}
-:root[data-palette="cherry"]{--pal-dark:#2a1718;--pal-light:#fcf4f0;--p2:#b72d34;--p1-text:#b72d34;--p3:#ffbdb2;--p3-text:#b72d34;--on-p3:#391012}
 /* A "mode" says which colour is the surface and which is the text. */
 :root {
   --surface: var(--pal-light); --card: #ffffff; --fg: var(--pal-dark);
   --primary: var(--p2); --on-primary: var(--on-p2);
   --accent: var(--p1-text); --on-accent: #ffffff; --found: var(--p3-text);
-  --ok: #0b7a52; --warn: #a3520a; --bad: #c8143c; --info: var(--p2);
+  --ok:var(--p2); --warn:#945703; --bad:#984305; --info:var(--p2);
   color-scheme: light;
 }
 :root[data-theme="dark"], .deep {
   --surface: var(--pal-dark); --card: color-mix(in oklab, var(--pal-light) 7%, var(--pal-dark)); --fg: var(--pal-light);
   --primary: var(--p3); --on-primary: var(--on-p3);
   --accent: var(--p3); --on-accent: var(--on-p1); --found: var(--p3);
-  --ok: #3fe0a0; --warn: #ffb15c; --bad: #ff6b85; --info: color-mix(in oklab, var(--p2) 50%, white);
+  --ok:var(--p3); --warn:var(--p1); --bad:#ffaf52; --info: color-mix(in oklab, var(--p2) 50%, white);
   color-scheme: dark;
 }
 /* Full colour blocks: the vivid colour is the surface. */

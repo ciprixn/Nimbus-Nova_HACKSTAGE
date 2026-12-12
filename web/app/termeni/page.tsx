@@ -44,8 +44,7 @@ export default function Terms() {
           apar în PDF.
         </p>
         <p>
-          Contul demonstrativ folosește un catalog construit pentru prezentare. Tot ce provine din el este marcat cu <strong>DATE
-          DEMONSTRATIVE</strong> și nu reprezintă drepturile reale ale cuiva.
+          Contul demonstrativ folosește un catalog construit pentru prezentare. Tot ce provine din el este marcat cu <strong>Date demonstrative</strong> și nu reprezintă drepturile reale ale cuiva.
         </p>
       </Section>
 

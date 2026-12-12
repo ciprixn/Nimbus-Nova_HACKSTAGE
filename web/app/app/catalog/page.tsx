@@ -71,7 +71,7 @@ export default function CatalogPage() {
             <div className="mt-2 flex flex-wrap gap-1.5">
               {w.iswc && <Chip tone="blue">ISWC {w.iswc}</Chip>}
               {w.performers.map((p) => <Chip key={p}>{p}</Chip>)}
-              {/demo/i.test(w.nota) && <Chip tone="amber">DEMO</Chip>}
+              {/demo/i.test(w.nota) && <Chip tone="amber">Demo</Chip>}
             </div>
           </div></Card>
         ))}

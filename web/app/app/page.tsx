@@ -1,4 +1,5 @@
 "use client";
+import { CountUp } from "@/components/motion";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -10,7 +11,7 @@ import {
   type Page,
 } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
-import { ArrowUpRight, Disc3, AudioLines, ArrowRight } from "lucide-react";
+import { ArrowUpRight, Disc3, ArrowRight } from "lucide-react";
 import { btnGhost, btnPrimary, ErrorBox, Skeleton } from "@/components/ui";
 
 const nf = new Intl.NumberFormat("ro-RO");
@@ -30,7 +31,7 @@ function Stat({
     <>
       <dt className="label">{label}</dt>
       <dd className="font-display mt-3 text-4xl leading-[1.12] tabular-nums text-zinc-900">
-        {nf.format(value)}
+        <CountUp value={value} duration={560} />
       </dd>
       {hint && <dd className="mt-2 text-xs text-zinc-500">{hint}</dd>}
     </>
@@ -204,13 +205,10 @@ export default function Dashboard() {
         <>
           <section className="dashboard-intro">
             <div>
-              <div className="work-kicker">
-                <AudioLines size={17} /> Spațiul tău de lucru
-              </div>
               <h1>
                 {pending > 0 ? (
                   <>
-                    {nf.format(pending)}{" "}
+                    <CountUp value={pending} duration={680} />{" "}
                     {pending === 1 ? "potrivire" : "potriviri"}
                     <br />
                     <em>de verificat.</em>
@@ -237,12 +235,17 @@ export default function Dashboard() {
                 {runBtn(pending === 0)}
               </div>
             </div>
+            <div className="dash-grooves" aria-hidden>
+              {Array.from({ length: 10 }, (_, i) => (
+                <i key={i} style={{ animationDelay: -i * 0.55 + "s" }} />
+              ))}
+            </div>
             <div className="dash-disc" aria-hidden>
               <div className="lp">
                 <div className="record-label">
-                  <b>REGĂSIT</b>
+                  <b>Regăsit</b>
                   <i />
-                  <span>STEREO · 33⅓</span>
+                  <span>Stereo · 33⅓</span>
                 </div>
               </div>
             </div>
@@ -313,7 +316,7 @@ export default function Dashboard() {
               </dl>
             </section>
           </div>
-          <h2 className="work-kicker mt-10">Biblioteca ta</h2>
+          <h2 className="mt-10 font-display text-2xl">Biblioteca ta</h2>
           <dl className="library grid grid-cols-2 md:grid-cols-4">
             <Stat label="Liste încărcate" value={s.sources} href="/app/surse" />
             <Stat

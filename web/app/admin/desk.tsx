@@ -1,4 +1,5 @@
 "use client";
+import { Equalizer } from "@/components/kinetic";
 import {
   useState,
   useEffect,
@@ -11,7 +12,6 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowUpRight,
-  AudioLines,
   Building2,
   ChartColumn,
   ChevronRight,
@@ -71,7 +71,7 @@ const icons = {
 function Mark() {
   return (
     <div className="mark">
-      <AudioLines size={31} strokeWidth={2.6} />
+      <Equalizer count={8} />
       Regăsit <small>Admin</small>
     </div>
   );
@@ -194,7 +194,7 @@ function Chart({
         </div>
       )}
       <strong className="big">{fmt(values.reduce((a, b) => a + b, 0))}</strong>
-      <div className="bars">
+      <div className="bars" key={metric + days}>
         {rows.map((d, i) => (
           <div
             key={d.day}
@@ -203,6 +203,8 @@ function Chart({
           >
             <span
               style={{
+                animationDelay: i * 13 + "ms",
+                transformOrigin: values[i] < 0 ? "top" : "bottom",
                 bottom: (100 * (Math.min(0, values[i]) - lo)) / span + "%",
                 height: (Math.abs(values[i]) * 100) / span + "%",
                 background: values[i] < 0 ? "var(--danger)" : undefined,
@@ -518,10 +520,14 @@ function Desk({ exit }: { exit: () => void }) {
             aria-label="Actualizează"
             onClick={reload}
           >
-            <RefreshCw size={16} />
+            <RefreshCw
+              key={tick}
+              className={tick ? "refresh-turn" : ""}
+              size={16}
+            />
           </button>
         </header>
-        <main>
+        <main key={section}>
           <div className="line heading">
             <h1>{sections[section]}</h1>
             {data && (

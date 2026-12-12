@@ -1,13 +1,13 @@
 .console {
-  --ink: #17232a;
-  --muted: #60717b;
-  --stroke: #dde4e7;
-  --primary: #006857;
-  --wash: #edf6f3;
-  --danger: #a33724;
-  --base: #f6f8f9;
+  --ink: #17191e;
+  --muted: #606574;
+  --stroke: #e1e2e4;
+  --primary: #244cde;
+  --wash: #edf1ff;
+  --danger: #894005;
+  --base: #f7f6f1;
   --paper: #fff;
-  --rail: #11262a;
+  --rail: #17191e;
   color-scheme: light;
   min-height: 100dvh;
   background: var(--base);
@@ -88,7 +88,7 @@
 .console .bad,
 .console .danger {
   color: var(--danger);
-  background: #fff0eb;
+  background: #ffe7c4;
 }
 .console h1,
 .console h2,
@@ -114,13 +114,13 @@
   gap: 10px;
 }
 .console .mark svg {
-  color: #71dfbd;
+  color: #ffb85b;
 }
 .console .mark small {
   font-size: 11px;
   letter-spacing: 0;
   border: 1px solid #ffffff40;
-  color: #e3efec;
+  color: #f7f6f1;
   padding: 2px 6px;
   border-radius: 5px;
 }
@@ -186,18 +186,18 @@
   padding: 0 12px 24px;
   flex: 1;
   overflow: auto;
-  scrollbar-color: #46615f transparent;
+  scrollbar-color: #626779 transparent;
 }
 .console nav h3 {
   margin: 21px 11px 6px;
   font: 600 12px var(--ff-sans);
   letter-spacing: 0;
-  color: #91aaa9;
+  color: #a2a6b0;
 }
 .console aside button {
   border: 0;
   background: transparent;
-  color: #d3dedd;
+  color: #dadce2;
   justify-content: flex-start;
   font-size: 13px;
   font-weight: 500;
@@ -213,13 +213,13 @@
   background: #ffffff10;
 }
 .console nav button[aria-current] {
-  background: #244c49;
-  color: #afffe4;
+  background: #244cde;
+  color: #f7f6f1;
   font-weight: 600;
 }
 .console nav b {
   margin-left: auto;
-  background: #b1f1dc;
+  background: #ffb85b;
   color: var(--rail);
   padding: 0 6px;
   border-radius: 4px;
@@ -236,7 +236,7 @@
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #b1c2c2;
+  color: #bbc1cf;
   font-weight: 400;
 }
 .console .board {
@@ -379,7 +379,7 @@
     [data-state^="4"],
     [data-state^="5"]
   ) {
-  background: #fff0eb;
+  background: #ffe7c4;
   color: var(--danger);
 }
 .console .switch,
@@ -426,12 +426,12 @@
   position: absolute;
   left: 8%;
   width: 84%;
-  background: #128672;
+  background: #244cde;
   border-radius: 4px 4px 0 0;
 }
 .console .bars i {
   height: 2px;
-  background: #a5c4bd;
+  background: #abb8de;
 }
 .console .bars b {
   position: absolute;
@@ -451,7 +451,7 @@
   display: block;
 }
 .console .bars div:is(:hover, :focus) {
-  background: #25806f15;
+  background: #244cde14;
 }
 .console .gridbox {
   padding: 0;
@@ -471,7 +471,7 @@
   padding: 12px 15px;
 }
 .console th {
-  background: #f0f3f5;
+  background: #f1f1ed;
   font-weight: 600;
 }
 .console td:first-child {

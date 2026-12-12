@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { ArrowUpRight, CircleUserRound, LogOut, Menu, X } from "lucide-react";
 import { LegalLinks } from "@/components/legal";
-import { PaletteToggle, ThemeToggle } from "@/components/theme-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Brand } from "@/components/ui";
 import {
   api,
@@ -189,7 +189,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       Ieși din cont
                     </button>
                     <div className="flex">
-                      <PaletteToggle />
                       <ThemeToggle />
                     </div>
                   </div>
@@ -227,7 +226,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main id="continut" className="work-main">
+        <main key={pathname} id="continut" className="work-main">
           {children}
         </main>
         <footer className="work-footer">

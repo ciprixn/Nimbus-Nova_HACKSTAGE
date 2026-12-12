@@ -1,6 +1,8 @@
 "use client";
-import { useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Wire, Equalizer } from "./kinetic";
+import { motionOn } from "@/lib/motion-pref";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 const albums = [
   ["Ecou", "Alina Marin", "01"],
   ["În trecere", "Dorian Luca", "02"],
@@ -12,57 +14,22 @@ export function RecordArt({ slide = 0 }: { slide?: number }) {
     <div aria-hidden className={"record-art cover-" + slide}>
       <div className="lp">
         <div className="record-label">
-          <b>REGĂSIT</b>
+          <b>Regăsit</b>
           <i />
-          <span>STEREO · 33⅓</span>
+          <span>Stereo · 33⅓</span>
         </div>
       </div>
       <div className="sleeve">
         <div className="print-top">
           <span>Regăsit</span>
           <span>
-            STEREO
+            Stereo
             <br />
-            RG—0{id}
+            Vol. {id}
           </span>
         </div>
-        <svg
-          className="print"
-          viewBox="0 0 400 400"
-          fill="none"
-          stroke="currentColor"
-        >
-          {Array.from({ length: slide === 0 ? 62 : 46 }, (_, i) =>
-            slide === 0 ? (
-              <ellipse
-                key={i}
-                cx={200 + 42 * Math.cos(i * 0.10134)}
-                cy={200 + 42 * Math.sin(i * 0.10134)}
-                rx="139"
-                ry="54"
-                strokeWidth="2.1"
-                transform={`rotate(${i * 2.9} 200 200)`}
-              />
-            ) : slide === 1 ? (
-              <path
-                key={i}
-                d={`M-40 ${30 + 6 * i} Q${i * 6} ${460 - i * 9} 205 195 T445 ${40 + 6 * i}`}
-                strokeWidth="3"
-              />
-            ) : (
-              <rect
-                key={i}
-                x={29 + i * 2.6}
-                y={29 + i * 2.6}
-                width={342 - i * 5.2}
-                height={342 - i * 5.2}
-                rx="32"
-                transform={`rotate(${i * 2} 200 200)`}
-                strokeWidth="2.3"
-              />
-            ),
-          )}
-        </svg>
+        <Wire variant={slide} />
+        <div className="reflection" />
         <div className="print-bottom">
           <strong>{title}</strong>
           <span>{artist}</span>
@@ -73,26 +40,84 @@ export function RecordArt({ slide = 0 }: { slide?: number }) {
 }
 export function Gallery() {
   const [n, set] = useState(0);
+  const [paused, pause] = useState(false);
+  const [animated, animate] = useState(false);
+  const start = useRef<number | null>(null);
+  useEffect(() => {
+    if (!motionOn()) return;
+    const raf = requestAnimationFrame(() => animate(true));
+    if (paused) return () => cancelAnimationFrame(raf);
+    const timer = setInterval(() => {
+      if (!document.hidden) set((i) => (i + 1) % 3);
+    }, 9000);
+    return () => {
+      clearInterval(timer);
+      cancelAnimationFrame(raf);
+    };
+  }, [paused, n]);
+  function move(direction: number) {
+    set((i) => (i + direction + 3) % 3);
+  }
   return (
     <figure className="album-gallery">
-      <RecordArt slide={n} />
+      <div
+        className="tilt-box"
+        onPointerMove={(e) => {
+          if (e.pointerType !== "mouse" || !motionOn()) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5,
+            y = (e.clientY - rect.top) / rect.height - 0.5;
+          e.currentTarget.style.setProperty("--rx", -y * 24 + "deg");
+          e.currentTarget.style.setProperty("--ry", x * 28 + "deg");
+          e.currentTarget.style.setProperty("--shine", 50 + x * 92 + "%");
+        }}
+        onPointerLeave={(e) => {
+          e.currentTarget.removeAttribute("style");
+        }}
+        onPointerDown={(e) => {
+          start.current = e.clientX;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerUp={(e) => {
+          if (start.current !== null) {
+            const dx = e.clientX - start.current;
+            if (Math.abs(dx) > 40) move(dx > 0 ? -1 : 1);
+          }
+          start.current = null;
+        }}
+        onPointerCancel={() => {
+          start.current = null;
+        }}
+      >
+        <div className="record-flight">
+          <div className="record-stage" key={n}>
+            <RecordArt slide={n} />
+          </div>
+        </div>
+      </div>
       <figcaption>
         <div>
-          <button
-            aria-label="Coperta anterioară"
-            onClick={() => set((n + 2) % 3)}
-          >
+          <button aria-label="Coperta anterioară" onClick={() => move(-1)}>
             <ArrowLeft size={17} />
           </button>
-          <button
-            aria-label="Coperta următoare"
-            onClick={() => set((n + 1) % 3)}
-          >
+          {animated && (
+            <button
+              aria-label={
+                paused
+                  ? "Reia schimbarea copertelor"
+                  : "Oprește schimbarea copertelor"
+              }
+              onClick={() => pause(!paused)}
+            >
+              {paused ? <Play size={14} /> : <Pause size={14} />}
+            </button>
+          )}
+          <button aria-label="Coperta următoare" onClick={() => move(1)}>
             <ArrowRight size={17} />
           </button>
         </div>
-        <span aria-live="polite">
-          0{n + 1} / 03 &nbsp; · &nbsp; {albums[n][0]} — exemplu
+        <span className="now-cover" key={n}>
+          <Equalizer count={5} /> 0{n + 1} / 03 · {albums[n][0]} — exemplu
         </span>
       </figcaption>
     </figure>

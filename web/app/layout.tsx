@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/newsreader/wght-italic.css";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/bricolage-grotesque/standard.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import { themeScript } from "@/components/theme-toggle";
 import "./globals.css";
 import "./pressing.css";
+import "./motion.css";
+import { Preview } from "@/components/preview";
+import { localPreview } from "@/lib/preview";
 
 export const metadata: Metadata = {
   title: "Regăsit",
@@ -27,7 +30,9 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-dvh font-sans antialiased">{children}</body>
+      <body className="min-h-dvh font-sans antialiased">
+        {localPreview ? <Preview>{children}</Preview> : children}
+      </body>
     </html>
   );
 }
