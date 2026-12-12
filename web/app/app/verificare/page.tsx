@@ -46,7 +46,7 @@ function Queue() {
       {!loading && data && data.items.length === 0 && (
         <Empty>
           {status === "pending"
-            ? <>Nimic în așteptare. Încarcă o listă și rulează potrivirea din <Link href="/app" className="font-medium text-zinc-900 underline decoration-accent decoration-2 underline-offset-4">Panou</Link>.</>
+            ? <>Nimic în așteptare. Încarcă o listă și rulează potrivirea din <Link href="/app" className="font-medium text-zinc-900 underline decoration-primary decoration-2 underline-offset-4">Panou</Link>.</>
             : "Nicio potrivire cu această stare."}
         </Empty>
       )}
@@ -57,7 +57,7 @@ function Queue() {
             <li key={g.group_id} className="border-b border-zinc-200 last:border-b-0" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 84px" }}>
               <Link href={`/app/verificare/${g.group_id}`} className="row-link grid gap-x-6 gap-y-2 px-4 py-4 md:grid-cols-[1.1fr_1.1fr_auto] md:items-center md:px-5">
                 <div className="min-w-0">
-                  <div className="truncate font-medium text-zinc-900">{g.title || <span className="italic text-zinc-500">fără titlu</span>}</div>
+                  <div className="truncate font-medium text-zinc-900">{g.title || <span className="text-zinc-500">fără titlu</span>}</div>
                   <div className="truncate text-sm text-zinc-500">{g.writers.join(" / ") || "fără autor"}</div>
                 </div>
                 <div className="min-w-0 text-sm">

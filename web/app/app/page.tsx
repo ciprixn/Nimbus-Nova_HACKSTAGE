@@ -11,7 +11,7 @@ function Stat({ label, value, href, hint }: { label: string; value: number; href
   const body = (
     <>
       <dt className="label">{label}</dt>
-      <dd className="font-display mt-3 text-5xl leading-none tabular-nums text-zinc-900">{nf.format(value)}</dd>
+      <dd className="font-display mt-3 text-4xl leading-[1.12] tabular-nums text-zinc-900">{nf.format(value)}</dd>
       {hint && <dd className="mt-2 text-xs text-zinc-500">{hint}</dd>}
     </>
   );
@@ -111,7 +111,7 @@ export default function Dashboard() {
           {!(ready && s.last_run_id) && <Checklist s={s} />}
 
           <section className="enter grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
-            <p className="font-display max-w-3xl text-4xl leading-[1.05] text-zinc-900 md:text-5xl">
+            <p className="font-display max-w-3xl text-3xl leading-[1.12] text-zinc-900 md:text-4xl">
               {pending > 0 ? (
                 <><em className="text-accent tabular-nums">{nf.format(pending)}</em> {pending === 1 ? "potrivire așteaptă" : "potriviri așteaptă"} decizia ta.</>
               ) : s.last_run_id ? (

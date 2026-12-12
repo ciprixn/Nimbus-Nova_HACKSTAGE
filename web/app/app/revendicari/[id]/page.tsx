@@ -32,7 +32,7 @@ export default function ClaimPage() {
       <Link href="/app/revendicari" className="text-sm text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline">← Dosare</Link>
       <div className="mb-4 mt-2 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-4xl leading-none text-zinc-900 md:text-5xl">{c.work.title}</h1>
+          <h1 className="font-display text-3xl leading-[1.12] text-zinc-900 md:text-4xl">{c.work.title}</h1>
           <p className="mt-2 text-sm text-zinc-500">Dosar #{c.id} · pregătit de {c.created_by}</p>
         </div>
         <button className={btnPrimary} onClick={() => act(() => download(`/claims/${c.id}/download`, `revendicare_${c.id}.zip`))}>
@@ -56,7 +56,7 @@ export default function ClaimPage() {
             {c.checklist.map((x, i) => (
               <li key={i}>
                 <label className="flex cursor-pointer items-start gap-3 text-sm">
-                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[var(--accent)]" checked={x.done}
+                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[var(--primary)]" checked={x.done}
                     onChange={(e) => act(() => send("PATCH", `/claims/${c.id}/checklist`, { index: i, done: e.target.checked }))} />
                   <span className={x.done ? "text-zinc-400 line-through" : "text-zinc-800"}>{x.item}</span>
                 </label>

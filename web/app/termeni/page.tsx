@@ -59,7 +59,7 @@ export default function Terms() {
 
       <Section n="06" title="Datele tale">
         <p>
-          Cum sunt folosite și cum ceri ștergerea lor scrie în pagina de <Link href="/confidentialitate" className="font-medium text-zinc-900 underline decoration-accent decoration-2 underline-offset-4">Confidențialitate</Link>.
+          Cum sunt folosite și cum ceri ștergerea lor scrie în pagina de <Link href="/confidentialitate" className="font-medium text-zinc-900 underline decoration-primary decoration-2 underline-offset-4">Confidențialitate</Link>.
         </p>
       </Section>
     </LegalShell>

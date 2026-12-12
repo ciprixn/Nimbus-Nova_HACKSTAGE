@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { motionOn } from "@/lib/motion-pref";
 
 /** Fades children in once, when they scroll into view. */
 export function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
@@ -25,7 +26,7 @@ export function CountUp({ value, duration = 900 }: { value: number; duration?: n
   const [n, setN] = useState(value);
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || !motionOn()) return;
     let raf = 0;
     setN(0);
     const io = new IntersectionObserver(([e]) => {

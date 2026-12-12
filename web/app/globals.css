@@ -3,127 +3,132 @@
 @theme inline {
   --font-sans: var(--ff-sans);
   --font-mono: var(--ff-mono);
-  --font-serif: var(--ff-serif);
-  --color-ink: var(--ink);
+  --font-display: var(--ff-display);
+  --color-ink: var(--fg);
+  --color-bg: var(--surface);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
-  --color-bg: var(--bg);
+  --color-found: var(--found);
+  --color-pop1: var(--p1);
+  --color-pop2: var(--p2);
+  --color-pop3: var(--p3);
 }
 
-/* Paper and ink, with one stamp red. Every zinc/white/tint utility resolves to
-   these values, so screens never carry their own theme variants: the dark
-   theme below only swaps the same variables. */
+/* COLOUR
+   A palette is five colours: a dark, a light and three vivid ones. Everything else
+   (the whole zinc scale, chip tints, hover shades) is mixed from them below, so a
+   palette is six lines and a screen never carries its own colours.
+   Three palettes ship; the visitor can switch between them. */
 :root {
-  --bg: #f5f3ee;
-  --ink: #191714;
-  --accent: #b3261e;
-  --accent-hover: #96201a;
-  --on-accent: #fff8f3;
+  /* Festival: plum, hot pink, purple, mint */
+  --pal-dark: #17061f; --pal-light: #fbf6ee;
+  --p1: #ff2d87; --on-p1: #17061f; --p1-text: #cf1068;
+  --p2: #8b2cf5; --on-p2: #ffffff;
+  --p3: #2ef2a0; --on-p3: #17061f; --p3-text: #0a7d55;
+
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 28px;
+}
+:root[data-palette="tropic"] {
+  /* Tropic: pine, coral pink, emerald, spring green */
+  --pal-dark: #03231c; --pal-light: #f3f8ee;
+  --p1: #ff4f79; --on-p1: #03231c; --p1-text: #cf1f4f;
+  --p2: #0b6e52; --on-p2: #ffffff;
+  --p3: #5dffb0; --on-p3: #03231c; --p3-text: #0b6e52;
+}
+:root[data-palette="cherry"] {
+  /* Cherry: wine, candy pink, cherry red, aqua */
+  --pal-dark: #25040f; --pal-light: #fff5f1;
+  --p1: #ff7ab8; --on-p1: #25040f; --p1-text: #b3127a;
+  --p2: #d1103f; --on-p2: #ffffff;
+  --p3: #35e0cf; --on-p3: #25040f; --p3-text: #0b7d74;
+}
+
+/* A "mode" says which colour is the surface and which is the text. */
+:root {
+  --surface: var(--pal-light); --card: #ffffff; --fg: var(--pal-dark);
+  --primary: var(--p2); --on-primary: var(--on-p2);
+  --accent: var(--p1-text); --on-accent: #ffffff; --found: var(--p3-text);
+  --ok: #0b7a52; --warn: #a3520a; --bad: #c8143c; --info: var(--p2);
   color-scheme: light;
-
-  --radius-md: 5px;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
-  --radius-2xl: 10px;
-  --radius-3xl: 12px;
-
-  --color-white: #fcfbf8;
-  --color-zinc-50: #eeebe4;
-  --color-zinc-100: #e7e3da;
-  --color-zinc-200: #dbd6cb;
-  --color-zinc-300: #c2bcae;
-  --color-zinc-400: #6a645a;
-  --color-zinc-500: #5d574e;
-  --color-zinc-600: #4f4a42;
-  --color-zinc-700: #3b3732;
-  --color-zinc-800: #292623;
-  --color-zinc-900: #191714;
-  --color-zinc-950: #0d0c0a;
-
-  --color-emerald-50: #e6f1ea;
-  --color-emerald-100: #d5e8dc;
-  --color-emerald-200: #b4d6c1;
-  --color-emerald-300: #86bb9a;
-  --color-emerald-500: #2c7a4f;
-  --color-emerald-600: #246a44;
-  --color-emerald-700: #1c5a39;
-  --color-emerald-800: #16472d;
-  --color-emerald-900: #113823;
-
-  --color-amber-50: #f7eed6;
-  --color-amber-200: #e8d49c;
-  --color-amber-300: #d9bd6e;
-  --color-amber-600: #96670a;
-  --color-amber-700: #7b5407;
-  --color-amber-800: #614206;
-  --color-amber-900: #4a3305;
-
-  --color-rose-50: #f8e7e3;
-  --color-rose-200: #edc3bb;
-  --color-rose-300: #e09c90;
-  --color-rose-600: #b3261e;
-  --color-rose-700: #962018;
-  --color-rose-800: #791a13;
-
-  --color-sky-50: #e6eff5;
-  --color-sky-200: #b9d1e2;
-  --color-sky-800: #1e4867;
-  --color-sky-900: #17374f;
 }
-
-:root[data-theme="dark"] {
-  --bg: #0b0a09;
-  --ink: #f3efe7;
-  --accent: #ff4f2b;
-  --accent-hover: #ff6a4a;
-  --on-accent: #170703;
+:root[data-theme="dark"], .deep {
+  --surface: var(--pal-dark); --card: color-mix(in oklab, var(--pal-light) 7%, var(--pal-dark)); --fg: var(--pal-light);
+  --primary: var(--p3); --on-primary: var(--on-p3);
+  --accent: var(--p1); --on-accent: var(--on-p1); --found: var(--p3);
+  --ok: #3fe0a0; --warn: #ffb15c; --bad: #ff6b85; --info: color-mix(in oklab, var(--p2) 50%, white);
   color-scheme: dark;
-
-  --color-white: #121110;
-  --color-zinc-50: #161514;
-  --color-zinc-100: #1d1b19;
-  --color-zinc-200: #2a2724;
-  --color-zinc-300: #3b3834;
-  --color-zinc-400: #8a847c;
-  --color-zinc-500: #99938b;
-  --color-zinc-600: #b5afa6;
-  --color-zinc-700: #cec8bf;
-  --color-zinc-800: #e4dfd6;
-  --color-zinc-900: #f3efe7;
-  --color-zinc-950: #fffdf8;
-
-  --color-emerald-50: #0f1f17;
-  --color-emerald-100: #132a1f;
-  --color-emerald-200: #1f4a35;
-  --color-emerald-300: #2b6a4c;
-  --color-emerald-500: #4fbf86;
-  --color-emerald-600: #5ecb93;
-  --color-emerald-700: #7ddcaa;
-  --color-emerald-800: #a6e8c5;
-  --color-emerald-900: #cdf3de;
-
-  --color-amber-50: #211a0a;
-  --color-amber-200: #4a3a12;
-  --color-amber-300: #66501a;
-  --color-amber-600: #e0aa3e;
-  --color-amber-700: #ecc063;
-  --color-amber-800: #f3d58e;
-  --color-amber-900: #f8e7bb;
-
-  --color-rose-50: #26100e;
-  --color-rose-200: #55211c;
-  --color-rose-300: #742c25;
-  --color-rose-600: #ee6a5b;
-  --color-rose-700: #f48f83;
-  --color-rose-800: #f8b9b0;
-
-  --color-sky-50: #0d1b24;
-  --color-sky-200: #1c3d52;
-  --color-sky-800: #b5d9ee;
-  --color-sky-900: #d9edf8;
 }
+/* Full colour blocks: the vivid colour is the surface. */
+.blk-1 { --surface: var(--p1); --fg: var(--on-p1); }
+.blk-2 { --surface: var(--p2); --fg: var(--on-p2); }
+.blk-3 { --surface: var(--p3); --fg: var(--on-p3); }
+.blk {
+  --card: color-mix(in oklab, var(--fg) 8%, var(--surface));
+  --primary: var(--fg); --on-primary: var(--surface);
+  --accent: var(--fg); --on-accent: var(--surface); --found: var(--fg);
+}
+
+/* Derived values. Declared on every element that sets a mode, so they are mixed from that element's own surface and text. */
+:root, .deep, .blk {
+  --bg: var(--surface);
+  --ink: var(--fg);
+  --primary-hover: color-mix(in oklab, var(--primary) 84%, var(--fg));
+  --vinyl: color-mix(in oklab, #000 60%, var(--pal-dark));
+  --vinyl-groove: color-mix(in oklab, var(--pal-light) 17%, transparent);
+  --vinyl-sheen: color-mix(in oklab, var(--pal-light) 8%, transparent);
+
+  --color-white: var(--card);
+  --color-zinc-50: color-mix(in oklab, var(--fg) 3%, var(--surface));
+  --color-zinc-100: color-mix(in oklab, var(--fg) 6%, var(--surface));
+  --color-zinc-200: color-mix(in oklab, var(--fg) 13%, var(--surface));
+  --color-zinc-300: color-mix(in oklab, var(--fg) 25%, var(--surface));
+  --color-zinc-400: color-mix(in oklab, var(--fg) 62%, var(--surface));
+  --color-zinc-500: color-mix(in oklab, var(--fg) 70%, var(--surface));
+  --color-zinc-600: color-mix(in oklab, var(--fg) 80%, var(--surface));
+  --color-zinc-700: color-mix(in oklab, var(--fg) 88%, var(--surface));
+  --color-zinc-800: color-mix(in oklab, var(--fg) 95%, var(--surface));
+  --color-zinc-900: var(--fg);
+  --color-zinc-950: var(--fg);
+
+  --color-emerald-50: color-mix(in oklab, var(--ok) 12%, var(--card));
+  --color-emerald-100: color-mix(in oklab, var(--ok) 18%, var(--card));
+  --color-emerald-200: color-mix(in oklab, var(--ok) 32%, var(--card));
+  --color-emerald-300: color-mix(in oklab, var(--ok) 50%, var(--card));
+  --color-emerald-500: var(--ok);
+  --color-emerald-600: color-mix(in oklab, var(--ok) 92%, var(--fg));
+  --color-emerald-700: color-mix(in oklab, var(--ok) 82%, var(--fg));
+  --color-emerald-800: color-mix(in oklab, var(--ok) 68%, var(--fg));
+  --color-emerald-900: color-mix(in oklab, var(--ok) 50%, var(--fg));
+
+  --color-amber-50: color-mix(in oklab, var(--warn) 12%, var(--card));
+  --color-amber-200: color-mix(in oklab, var(--warn) 32%, var(--card));
+  --color-amber-300: color-mix(in oklab, var(--warn) 50%, var(--card));
+  --color-amber-600: var(--warn);
+  --color-amber-700: color-mix(in oklab, var(--warn) 86%, var(--fg));
+  --color-amber-800: color-mix(in oklab, var(--warn) 70%, var(--fg));
+  --color-amber-900: color-mix(in oklab, var(--warn) 52%, var(--fg));
+
+  --color-rose-50: color-mix(in oklab, var(--bad) 10%, var(--card));
+  --color-rose-200: color-mix(in oklab, var(--bad) 30%, var(--card));
+  --color-rose-300: color-mix(in oklab, var(--bad) 48%, var(--card));
+  --color-rose-600: var(--bad);
+  --color-rose-700: color-mix(in oklab, var(--bad) 88%, var(--fg));
+  --color-rose-800: color-mix(in oklab, var(--bad) 72%, var(--fg));
+
+  --color-sky-50: color-mix(in oklab, var(--info) 10%, var(--card));
+  --color-sky-200: color-mix(in oklab, var(--info) 30%, var(--card));
+  --color-sky-800: color-mix(in oklab, var(--info) 72%, var(--fg));
+  --color-sky-900: color-mix(in oklab, var(--info) 55%, var(--fg));
+}
+.deep, .blk { background: var(--bg); color: var(--color-zinc-800); }
 
 html { background: var(--bg); -webkit-tap-highlight-color: transparent; }
 body { background: var(--bg); color: var(--color-zinc-800); }
@@ -131,27 +136,29 @@ h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 a, button, summary, label, select, input[type="checkbox"] { touch-action: manipulation; }
 button:not(:disabled), a, summary, select, label:has(input[type="checkbox"]) { cursor: pointer; }
-::selection { background: var(--accent); color: var(--on-accent); }
+::selection { background: var(--primary); color: var(--on-primary); }
 * { scrollbar-width: thin; scrollbar-color: var(--color-zinc-300) transparent; }
 select { background-color: var(--color-zinc-50); color: var(--color-zinc-900); }
-input[type="checkbox"] { accent-color: var(--accent); }
+input[type="checkbox"] { accent-color: var(--primary); }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
 
 @layer base {
 kbd {
   display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.25rem; padding: 0 5px;
   border: 1px solid var(--color-zinc-300); border-bottom-width: 2px; border-radius: 4px;
-  font: 500 11px/1 var(--ff-mono); background: var(--color-zinc-100); color: var(--color-zinc-700);
+  font: 500 12px/1 var(--ff-mono); background: var(--color-zinc-100); color: var(--color-zinc-700);
 }
 }
 
 @layer components {
-.font-display { font-family: var(--ff-serif); font-weight: 400; font-optical-sizing: auto; letter-spacing: -0.022em; }
-.font-display em { letter-spacing: -0.015em; }
+em { font-style: normal; }
+.font-display { font-family: var(--ff-display); font-weight: 600; letter-spacing: -0.028em; }
+/* Emphasis in a heading is a colour, never an italic. */
+.font-display em { color: var(--accent); }
 /* GSAP SplitText line masks: leave room for descenders and the comma under ș and ț. */
 .split-line-mask { padding-bottom: 0.16em; margin-bottom: -0.16em; }
-.label { font: 500 11px/1.2 var(--ff-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-zinc-500); }
+.label { font: 500 0.8125rem/1.35 var(--ff-sans); color: var(--color-zinc-500); }
 .rule { border-color: var(--color-zinc-200); }
 
 /* surfaces: flat, hairline, no glow */
@@ -163,14 +170,18 @@ kbd {
   a:hover > .card { border-color: var(--color-zinc-400); background: var(--color-zinc-50); }
 }
 
+/* cards that lift a little under the pointer */
+.lift { transition: transform 220ms var(--ease-out), border-color 150ms ease; }
+@media (hover: hover) and (pointer: fine) { .lift:hover { transform: translateY(-4px); border-color: var(--color-zinc-400); } }
+
 /* buttons: press feedback only (transform), never transition: all */
 .btn { transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
 .btn:active { transform: scale(0.97); }
 
 /* the rubber stamp is the brand mark and the "found" state */
 .stamp {
-  display: inline-block; padding: 3px 7px 2px; border: 1.5px solid var(--accent); border-radius: 3px;
-  font: 600 10px/1 var(--ff-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+  display: inline-block; padding: 4px 8px; border: 1.5px solid var(--found); border-radius: 5px;
+  font: 600 12px/1 var(--ff-display); letter-spacing: 0.01em; color: var(--found);
   transform: rotate(-5deg); white-space: nowrap;
 }
 .stamp-in { animation: stamp 240ms var(--ease-out) both; }
@@ -190,12 +201,25 @@ kbd {
 .stagger > *:nth-child(4) { animation-delay: 105ms; } .stagger > *:nth-child(5) { animation-delay: 130ms; }
 .stagger > *:nth-child(6) { animation-delay: 150ms; } .stagger > *:nth-child(n + 7) { animation-delay: 165ms; }
 /* Headline: each word rises from behind its own baseline, then a pen line is drawn under the key word. */
-.word { display: inline-block; overflow: hidden; padding: 0.14em 0.08em 0.16em; margin: -0.14em -0.08em -0.16em; vertical-align: bottom; }
+.word { display: inline-block; overflow: hidden; padding: 0.2em 0.1em 0.22em; margin: -0.2em -0.1em -0.22em; vertical-align: bottom; }
 .word > span { display: inline-block; animation: word-up 620ms var(--ease-out) both; }
 @keyframes word-up { from { transform: translateY(112%); } to { transform: none; } }
-.pen { overflow: visible; }
-.pen path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: pen 520ms var(--ease-in-out) 1050ms forwards; }
-@keyframes pen { to { stroke-dashoffset: 0; } }
+/* The key word sits on a block of colour that wipes in after the words land. */
+.hl { display: inline-block; padding: 0 0.16em 0.04em; border-radius: 0.14em; background: var(--p1); color: var(--on-p1); transform: rotate(-1.5deg); animation: hl-in 520ms var(--ease-in-out) 760ms both; }
+@keyframes hl-in { from { clip-path: inset(0 100% 0 0 round 0.14em); } to { clip-path: inset(0 0 0 0 round 0.14em); } }
+
+/* Poster band: two rows of big type running in opposite directions (GSAP moves the tracks). */
+.marquee { overflow: hidden; white-space: nowrap; }
+.marquee-track { display: flex; width: max-content; will-change: transform; }
+.outline-text { color: transparent; -webkit-text-stroke: 1.5px var(--fg); }
+
+/* The record: spins on its own, and a little more as you scroll. */
+.vinyl { pointer-events: none; aspect-ratio: 1; }
+.vinyl-spin { animation: spin 18s linear infinite; transform-origin: 50% 50%; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Steps: each card sticks under the header and the next one slides over it. */
+.stack-card { position: sticky; top: calc(4.75rem + var(--i, 0) * 0.85rem); transform-origin: 50% 0; will-change: transform; }
 
 /* Reading progress on the landing page, driven by scroll position; hidden where scroll timelines are unsupported. */
 .scroll-progress { display: none; }
@@ -207,10 +231,13 @@ kbd {
 
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* Motion is off when <html data-motion="off">: set before first paint from the visitor's own
+   choice, or, when they have not chosen, from the system's reduced-motion setting. */
+:root[data-motion="off"] {
   .enter, .stagger > *, .stamp-in, .grow-x { animation: fade 200ms ease both; }
   .word > span { animation: none; }
-  .pen path { animation: none; stroke-dashoffset: 0; }
+  .hl { animation: none; }
+  .vinyl-spin { animation: none; }
   .scroll-progress { display: none; }
   .reveal { transform: none; transition: opacity 200ms ease; }
   .btn:active { transform: none; }

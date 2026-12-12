@@ -161,7 +161,7 @@ function SettingsTab({ onError }: { onError: (m: string) => void }) {
         <input className={`${input} mt-1`} type="number" step="0.5" placeholder={String(data.review_min)} value={review} onChange={(e) => setReview(e.target.value)} />
       </label>
       <label className="flex items-center gap-3 text-zinc-800">
-        <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={data.llm_enabled} onChange={(e) => save({ llm_enabled: e.target.checked })} />
+        <input type="checkbox" className="h-4 w-4 accent-[var(--primary)]" checked={data.llm_enabled} onChange={(e) => save({ llm_enabled: e.target.checked })} />
         Folosește un model AI pentru explicații (trimite date către un serviciu extern)
       </label>
       <div className="flex items-center gap-3">
@@ -186,7 +186,7 @@ function Admin() {
       <div role="tablist" aria-label="Secțiuni" className="mb-4 flex gap-1 overflow-x-auto border-b border-zinc-200">
         {TABS.map((x) => (
           <button type="button" role="tab" aria-selected={tab === x} key={x} onClick={() => { setTab(x); setErr(null); }}
-            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${tab === x ? "border-accent text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-800"}`}>
+            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${tab === x ? "border-primary text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-800"}`}>
             {x}
           </button>
         ))}

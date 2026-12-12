@@ -161,7 +161,7 @@ export default function ReviewPage() {
         <section>
           <h2 className="label mb-3">Din lista UCMR-ADA</h2>
           <Card className="p-4">
-            <div className="text-xl font-semibold text-zinc-900">{g.title || <span className="italic text-zinc-400">fără titlu</span>}</div>
+            <div className="text-xl font-semibold text-zinc-900">{g.title || <span className="text-zinc-500">fără titlu</span>}</div>
             <div className="text-sm text-zinc-600">{g.writers.join(" / ") || "fără autor"}</div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               <Chip>{g.line_count} {g.line_count === 1 ? "linie" : "linii"}</Chip>

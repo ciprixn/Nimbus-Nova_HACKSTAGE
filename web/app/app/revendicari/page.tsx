@@ -12,7 +12,7 @@ export default function ClaimsPage() {
       <PageTitle title="Dosare de revendicare" sub="Documente pregătite pentru operele confirmate. Aplicația nu depune nimic: semnezi și depui tu." />
       {error && <ErrorBox>{error}</ErrorBox>}
       {data && data.items.length === 0 && (
-        <Empty>Niciun dosar încă. Deschide o potrivire <Link className="font-medium text-zinc-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href="/app/verificare?status=confirmed">confirmată</Link> și apasă „Pregătește dosar”.</Empty>
+        <Empty>Niciun dosar încă. Deschide o potrivire <Link className="font-medium text-zinc-900 underline decoration-primary decoration-2 underline-offset-4 hover:text-primary" href="/app/verificare?status=confirmed">confirmată</Link> și apasă „Pregătește dosar”.</Empty>
       )}
       <div className="stagger space-y-2">
         {data?.items.map((c) => {

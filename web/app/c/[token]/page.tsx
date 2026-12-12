@@ -44,7 +44,7 @@ export default function AuthorConfirmPage() {
       {data && (
         <>
           <p className="mt-8 text-sm text-zinc-500">{data.account_name} te întreabă:</p>
-          <h1 className="font-display mt-2 text-4xl leading-[1.05] text-zinc-900">Este „{data.work_title}” opera ta?</h1>
+          <h1 className="font-display mt-2 text-3xl leading-[1.12] text-zinc-900">Este „{data.work_title}” opera ta?</h1>
           <p className="mt-3 text-sm text-zinc-600">Opera apare în {data.lines_summary}, printre piesele pentru care nu s-a putut stabili cui i se cuvin drepturile.</p>
 
           <div className="mt-5 rounded-xl border border-zinc-200 p-4">
@@ -68,11 +68,11 @@ export default function AuthorConfirmPage() {
             <>
 {hasShares && (
               <label className="mt-5 flex items-center gap-3 text-sm text-zinc-800">
-                <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={shareOk} onChange={(e) => setShareOk(e.target.checked)} />
+                <input type="checkbox" className="h-5 w-5 accent-[var(--primary)]" checked={shareOk} onChange={(e) => setShareOk(e.target.checked)} />
                 Cotele de mai sus sunt corecte
               </label>
               )}
-              <textarea name="comment" aria-label="Comentariu" className="mt-3 w-full rounded-xl border border-zinc-300 bg-zinc-50 p-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus-visible:border-accent" rows={2}
+              <textarea name="comment" aria-label="Comentariu" className="mt-3 w-full rounded-xl border border-zinc-300 bg-zinc-50 p-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus-visible:border-primary" rows={2}
                 placeholder="Comentariu (opțional)…" value={comment} onChange={(e) => setComment(e.target.value)} />
               {err && <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{err}</p>}
               <div className="mt-4 space-y-3">

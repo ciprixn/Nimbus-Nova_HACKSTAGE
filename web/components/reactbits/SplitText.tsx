@@ -153,7 +153,8 @@ const SplitText = ({
         onCompleteRef.current?.();
       };
 
-      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      // Regăsit: follow the visitor's own motion choice (see lib/motion-pref.ts), not only the system setting.
+      if (document.documentElement.dataset.motion === 'off') {
         setReady(true);
         finish();
         return;

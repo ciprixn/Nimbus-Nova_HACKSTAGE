@@ -44,7 +44,7 @@ export default function RegisterPage() {
         <div className="grid gap-2 sm:grid-cols-3">
           {TYPES.map((x) => (
             <button type="button" key={x.id} aria-pressed={type === x.id} onClick={() => setType(x.id)}
-              className={`btn rounded-xl border p-3 text-left transition ${type === x.id ? "border-accent bg-zinc-100" : "border-zinc-200 hover:bg-zinc-50"}`}>
+              className={`btn rounded-xl border p-3 text-left transition ${type === x.id ? "border-primary bg-zinc-100" : "border-zinc-200 hover:bg-zinc-50"}`}>
               <div className="text-sm font-semibold text-zinc-900">{x.title}</div>
               <div className="mt-0.5 text-xs text-zinc-500">{x.text}</div>
             </button>
@@ -67,7 +67,7 @@ export default function RegisterPage() {
         </label>
         <button className={`${btnPrimary} w-full`} disabled={busy}>{busy ? "Se creează…" : "Creează contul"}</button>
         <p className="text-xs leading-relaxed text-zinc-500">Creând contul, accepți <Link className="underline underline-offset-4 hover:text-zinc-900" href="/termeni">Termenii</Link> și confirmi că ai citit pagina de <Link className="underline underline-offset-4 hover:text-zinc-900" href="/confidentialitate">Confidențialitate</Link>. Păstrăm doar numele, e-mailul și numele contului.</p>
-        <p className="text-center text-sm text-zinc-500">Ai deja cont? <Link className="font-medium text-zinc-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href="/login">Intră</Link></p>
+        <p className="text-center text-sm text-zinc-500">Ai deja cont? <Link className="font-medium text-zinc-900 underline decoration-primary decoration-2 underline-offset-4 hover:text-primary" href="/login">Intră</Link></p>
       </form>
     </AuthShell>
   );

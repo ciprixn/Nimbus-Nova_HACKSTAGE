@@ -41,7 +41,7 @@ export default function LoginPage() {
           <input className={`${input} mt-1.5`} type="password" name="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         <button className={`${btnPrimary} w-full py-3`} disabled={busy}>{busy ? "Se verifică…" : "Intră în cont"}</button>
-        <p className="text-center text-sm text-zinc-500">Nu ai cont? <Link className="font-medium text-zinc-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href="/inregistrare">Creează unul</Link></p>
+        <p className="text-center text-sm text-zinc-500">Nu ai cont? <Link className="font-medium text-zinc-900 underline decoration-primary decoration-2 underline-offset-4 hover:text-primary" href="/inregistrare">Creează unul</Link></p>
       </form>
     </AuthShell>
   );

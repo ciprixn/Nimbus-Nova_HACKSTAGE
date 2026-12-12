@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { LegalLinks } from "@/components/legal";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { PaletteToggle, ThemeToggle } from "@/components/theme-toggle";
 import { Brand } from "@/components/ui";
 import { api, getAuthor, getToken, setAuthor, setToken, type Me } from "@/lib/api";
 import { ACCOUNT, t } from "@/lib/ro";
@@ -79,9 +79,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <MeContext.Provider value={me}>
-      <a href="#continut" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">Sari la conținut</a>
+      <a href="#continut" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-on-primary">Sari la conținut</a>
       <div className="min-h-dvh md:pl-60">
-        <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-zinc-200 md:flex">
+        <aside className="deep fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-zinc-200 md:flex">
           <Link href="/app" aria-label="Regăsit, panou" className="flex h-16 items-center px-5"><Brand /></Link>
           <nav aria-label="Principal" className="flex-1 overflow-y-auto px-3 py-2">
             {[MAIN, rest].map((group, gi) => (
@@ -90,7 +90,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   <li key={n.href}>
                     <Link href={n.href} aria-current={active(n.href) ? "page" : undefined}
                       className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${active(n.href) ? "bg-zinc-100 text-zinc-900" : "text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900"}`}>
-                      {active(n.href) && <span aria-hidden className="absolute inset-y-2 -left-3 w-0.5 bg-accent" />}
+                      {active(n.href) && <span aria-hidden className="absolute inset-y-2 -left-3 w-0.5 bg-primary" />}
                       <Icon d={n.icon} />
                       {n.label}
                     </Link>
@@ -103,19 +103,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="truncate font-medium text-zinc-900">{me.account.name}</div>
             <div className="truncate text-zinc-500">{t(ACCOUNT, me.account.type)} · {me.user.name}</div>
             <button type="button" onClick={logout} className="mt-2 text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline">Ieși din cont</button>
-            <div className="mt-2 flex items-center justify-between text-xs text-zinc-500"><LegalLinks /><ThemeToggle className="-mr-2" /></div>
+            <div className="mt-2 flex items-center justify-between text-xs text-zinc-500"><LegalLinks /><span className="-mr-2 flex"><PaletteToggle /><ThemeToggle /></span></div>
           </div>
         </aside>
 
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-zinc-200 bg-bg px-4 md:hidden">
+        <header className="deep sticky top-0 z-20 flex h-14 items-center justify-between border-b border-zinc-200 px-4 md:hidden">
           <Link href="/app" aria-label="Regăsit, panou"><Brand size={22} /></Link>
           <button type="button" onClick={logout} className="rounded px-2 py-2 text-sm text-zinc-500 hover:text-zinc-900">Ieși</button>
         </header>
 
         {(me.demo || !me.thresholds_calibrated || isManager) && (
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-zinc-200 px-4 py-2 font-mono text-[11px] uppercase tracking-wider md:px-10">
-            {me.demo && <span className="text-amber-700">Date demonstrative · rezultate ilustrative</span>}
-            {!me.thresholds_calibrated && <span className="text-amber-700">Praguri necalibrate</span>}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm md:px-10">
+            {me.demo && <span className="text-amber-900"><strong className="font-semibold">Date demonstrative.</strong> Rezultatele sunt ilustrative.</span>}
+            {!me.thresholds_calibrated && <span className="text-amber-900">Praguri necalibrate</span>}
             {isManager && (
               <span className="text-sky-800">
                 {acting ? <>Lucrezi pentru {acting.name}</> : "Niciun autor ales"} · <Link href="/app/artisti" className="underline underline-offset-4">schimbă</Link>
@@ -131,8 +131,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             const on = n.href === "/app/mai-mult" ? moreActive : active(n.href);
             return (
               <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined}
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium ${on ? "text-zinc-900" : "text-zinc-500"}`}>
-                {on && <span aria-hidden className="absolute inset-x-5 top-0 h-0.5 bg-accent" />}
+                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium ${on ? "text-zinc-900" : "text-zinc-500"}`}>
+                {on && <span aria-hidden className="absolute inset-x-5 top-0 h-0.5 bg-primary" />}
                 <Icon d={n.icon} />
                 {n.label}
               </Link>

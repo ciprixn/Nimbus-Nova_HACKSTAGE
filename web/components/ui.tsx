@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 /** Brand mark: the stamp that marks a work as found. */
 export function Logo({ size = 26 }: { size?: number }) {
   return (
-    <span aria-hidden className="grid shrink-0 place-items-center rounded-[5px] bg-accent font-serif italic leading-none text-on-accent"
-      style={{ width: size, height: size, fontSize: size * 0.82, transform: "rotate(-5deg)" }}>
-      <span style={{ transform: "translateY(-4%)" }}>R</span>
+    <span aria-hidden className="font-display grid shrink-0 place-items-center rounded-[7px] bg-primary font-bold leading-none text-on-primary"
+      style={{ width: size, height: size, fontSize: size * 0.6 }}>
+      <span>R</span>
     </span>
   );
 }
@@ -14,7 +14,7 @@ export function Brand({ size = 26 }: { size?: number }) {
   return (
     <span translate="no" className="flex items-center gap-2.5 text-zinc-900">
       <Logo size={size} />
-      <span className="font-display text-[1.45rem] leading-none">Regăsit</span>
+      <span className="font-display text-[1.2rem] leading-none">Regăsit</span>
     </span>
   );
 }
@@ -47,7 +47,7 @@ export function PageTitle({ title, sub, action }: { title: string; sub?: string;
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 pb-5">
       <div className="min-w-0">
-        <h1 className="font-display text-4xl leading-none text-zinc-900 md:text-5xl">{title}</h1>
+        <h1 className="font-display text-3xl leading-[1.12] text-zinc-900 md:text-4xl">{title}</h1>
         {sub && <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-zinc-500">{sub}</p>}
       </div>
       {action}
@@ -87,9 +87,9 @@ export function Pill({ on, onClick, children }: { on: boolean; onClick: () => vo
 
 export const btn =
   "btn inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:pointer-events-none disabled:opacity-50";
-export const btnPrimary = `${btn} bg-accent text-on-accent hover:bg-[var(--accent-hover)]`;
+export const btnPrimary = `${btn} bg-primary text-on-primary hover:bg-[var(--primary-hover)]`;
 export const btnGhost = `${btn} border border-zinc-300 text-zinc-800 hover:border-zinc-400 hover:bg-zinc-100`;
 export const btnDanger = `${btn} border border-rose-300 text-rose-700 hover:bg-rose-50`;
-export const link = "font-medium text-zinc-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent";
+export const link = "font-medium text-zinc-900 underline decoration-primary decoration-2 underline-offset-4 hover:text-primary";
 export const input =
-  "w-full min-h-10 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 hover:border-zinc-400 focus-visible:border-accent focus-visible:outline-offset-0";
+  "w-full min-h-10 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 hover:border-zinc-400 focus-visible:border-primary focus-visible:outline-offset-0";

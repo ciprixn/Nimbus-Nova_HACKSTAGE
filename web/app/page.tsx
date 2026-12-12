@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Brand, btnGhost, btnPrimary } from "@/components/ui";
 import { CountUp, Reveal } from "@/components/motion";
 import { LegalLinks } from "@/components/legal";
 import { LandingMotion } from "@/components/landing-motion";
 import ScrollReveal from "@/components/reactbits/ScrollReveal";
 import SplitText from "@/components/reactbits/SplitText";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { MotionHint, MotionToggle, PaletteToggle, ThemeToggle } from "@/components/theme-toggle";
+import { Vinyl } from "@/components/vinyl";
 import { LedgerDemo } from "@/components/ledger-demo";
 
 const STEPS = [
@@ -28,17 +29,44 @@ const RULES = [
 ];
 const STATS: [number, string][] = [[3, "liste publice citite"], [2006, "rânduri extrase"], [14, "coloane păstrate exact"], [0, "diferențe la verificare"]];
 
-function Section({ id, n, title, children }: { id?: string; n: string; title: ReactNode; children: ReactNode }) {
+function Heading({ n, title, lead }: { n: number; title: ReactNode; lead?: string }) {
   return (
-    <section id={id} className="mx-auto max-w-6xl scroll-mt-20 border-t border-zinc-200 px-5 py-20 md:py-28">
-      <div className="grid gap-6 md:grid-cols-[10rem_1fr]">
-        <div className="label pt-3">№ {n}</div>
-        <h2 data-split className="font-display max-w-3xl text-4xl leading-[1.04] text-zinc-900 md:text-6xl">{title}</h2>
-      </div>
-      <div className="mt-12 md:mt-16">{children}</div>
-    </section>
+    <div className="max-w-4xl">
+      <span className="font-display inline-grid h-10 min-w-10 place-items-center rounded-full bg-primary px-3 text-base text-on-primary">{n}</span>
+      <h2 data-split className="font-display mt-6 text-3xl leading-[1.1] text-zinc-900 md:text-[3.4rem]">{title}</h2>
+      {lead && <p className="mt-5 max-w-2xl text-lg text-zinc-600">{lead}</p>}
+    </div>
   );
 }
+
+function Star() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="mx-5 h-[0.55em] w-[0.55em] shrink-0 md:mx-8" fill="currentColor">
+      <path d="M12 0l2.6 8.1L22.4 5l-4.6 7 4.6 7-7.8-3.1L12 24l-2.6-8.1L1.6 19l4.6-7-4.6-7 7.8 3.1z" />
+    </svg>
+  );
+}
+
+/* Decorative poster band. The words are the product's own promises; three copies so the loop never shows a gap. */
+function Marquee({ dir, outline = false }: { dir: 1 | -1; outline?: boolean }) {
+  const words = ["Neidentificate", "Regăsit", "Confirmat de un om", "Fără sume inventate"];
+  return (
+    <div className="marquee">
+      <div data-marquee={dir} className="marquee-track font-display text-5xl leading-[1.25] md:text-[5.5rem]">
+        {[0, 1, 2].map((k) => (
+          <span key={k} className="flex shrink-0 items-center">
+            {words.map((w) => (
+              <span key={w} className="flex items-center"><span className={outline ? "outline-text" : ""}>{w}</span><Star /></span>
+            ))}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const STEP_TONE = ["deep border border-zinc-200", "blk blk-2", "blk blk-1", "blk blk-3"];
+const WHO_TONE = ["bg-pop1", "bg-pop2", "bg-pop3"];
 
 /* A static, faithful miniature of the review screen. Names are invented. */
 function ReviewFigure() {
@@ -53,17 +81,17 @@ function ReviewFigure() {
       <div className="grid md:grid-cols-2">
         <div className="border-b border-zinc-200 p-5 md:border-b-0 md:border-r">
           <div className="label">Din lista UCMR-ADA</div>
-          <div className="mt-3 text-lg font-semibold text-zinc-900">DRUMUL SPRE CASA</div>
+          <div className="mt-3 text-lg font-semibold text-zinc-900">Drumul Spre Casa</div>
           <dl className="mt-3 grid grid-cols-[6.5rem_1fr] gap-y-1.5 text-sm">
-            {[["Listă", "2026-004 · pag. 10"], ["Autor", "POPESCU ANA"], ["Textier", "IONESCU M."], ["Interpret", "ANA P."], ["Executii", "14"]].map(([k, v]) => (
-              <div key={k} className="contents"><dt className="text-zinc-500">{k}</dt><dd className="font-mono text-[13px] text-zinc-800">{v}</dd></div>
+            {[["Listă", "2026-004 · pag. 10"], ["Autor", "Popescu Ana"], ["Textier", "Ionescu M."], ["Interpret", "Ana P."], ["Executii", "14"]].map(([k, v]) => (
+              <div key={k} className="contents"><dt className="text-zinc-500">{k}</dt><dd className="text-zinc-800">{v}</dd></div>
             ))}
           </dl>
         </div>
         <div className="p-5">
           <div className="flex items-center justify-between">
             <div className="label">Din catalogul tău</div>
-            <span className="stamp">Sugestie puternică</span>
+            <span data-stamp className="stamp">Sugestie puternică</span>
           </div>
           <div className="mt-3 text-lg font-semibold text-zinc-900">Drumul spre casă</div>
           <div className="text-sm text-zinc-500">Ana Popescu, Mihai Ionescu</div>
@@ -91,93 +119,101 @@ function ReviewFigure() {
 export default function Landing() {
   return (
     <div className="overflow-x-clip">
-      <a href="#continut" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">Sari la conținut</a>
+      <a href="#continut" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-on-primary">Sari la conținut</a>
       <LandingMotion />
       <div aria-hidden className="scroll-progress" />
       <header className="sticky top-0 z-30 border-b border-zinc-200 bg-bg">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
           <Link href="/" aria-label="Regăsit, pagina principală"><Brand /></Link>
-          <nav aria-label="Secțiuni" className="hidden gap-8 text-sm text-zinc-500 md:flex">
+          <nav aria-label="Secțiuni" className="hidden gap-8 text-sm font-medium text-zinc-600 md:flex">
             <a className="hover:text-zinc-900" href="#cum">Cum funcționează</a>
             <a className="hover:text-zinc-900" href="#verificare">Verificarea</a>
             <a className="hover:text-zinc-900" href="#principii">Principii</a>
           </nav>
           <div className="flex items-center gap-1">
+            <PaletteToggle />
             <ThemeToggle />
-            <Link href="/login" className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:text-zinc-900">Intră</Link>
+            <Link href="/login" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:text-zinc-900 sm:block">Intră</Link>
             <Link href="/inregistrare" className={`${btnPrimary} min-h-9 py-1.5`}>Creează cont</Link>
           </div>
         </div>
       </header>
 
       <main id="continut">
-        <section className="mx-auto grid max-w-6xl items-end gap-12 px-5 pb-20 pt-16 md:pt-24 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-          <div>
-            <p className="enter label">Pentru edituri, autori și manageri</p>
-            <h1 className="font-display mt-6 text-[3.4rem] leading-[0.95] text-zinc-900 sm:text-7xl lg:text-[5.6rem]">
-              {["Muzica", "ta", "e", "pe", "o", "listă", "de"].map((w, i) => (
-                <Fragment key={w + i}><span className="word"><span style={{ animationDelay: `${60 + i * 45}ms` }}>{w}</span></span>{" "}</Fragment>
-              ))}
-              <span className="word">
-                <span className="relative" style={{ animationDelay: "375ms" }}>
-                  <em className="text-accent">neidentificate</em>?
-                  <svg aria-hidden viewBox="0 0 300 12" preserveAspectRatio="none" className="pen absolute -bottom-[0.02em] left-0 h-[0.14em] w-[92%]">
-                    <path d="M2 8 C 60 2, 120 11, 180 5 S 270 4, 298 7" pathLength="1" />
-                  </svg>
-                </span>
-              </span>
-            </h1>
-            <p className="enter mt-7 max-w-xl text-lg leading-relaxed text-zinc-600" style={{ animationDelay: "420ms" }}>
-              UCMR-ADA publică liste cu piese folosite pentru care nu a putut stabili cui să plătească. Regăsit le compară cu
-              catalogul tău și îți arată, cu dovezi, unde apar operele tale.
-            </p>
-            <div className="enter mt-9 flex flex-wrap gap-3" style={{ animationDelay: "480ms" }}>
-              <Link href="/inregistrare" className={`${btnPrimary} min-h-12 px-6 text-base`}>Verifică-ți catalogul</Link>
-              <Link href="/login" className={`${btnGhost} min-h-12 px-6 text-base`}>Am deja cont</Link>
+        <div className="deep relative overflow-hidden">
+          <section className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 md:pb-28 md:pt-24 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+            <div>
+              <p className="enter inline-flex items-center gap-2 rounded-full border border-zinc-300 px-3 py-1 text-sm text-zinc-700">
+                <span aria-hidden className="h-2 w-2 rounded-full bg-pop3" />Pentru edituri, autori și manageri
+              </p>
+              <h1 className="font-display mt-7 text-[2.25rem] font-bold leading-[1.14] text-zinc-900 sm:text-6xl lg:text-[4rem]">
+                {["Muzica", "ta", "e", "pe", "o", "listă", "de"].map((w, i) => (
+                  <Fragment key={w + i}><span className="word"><span style={{ animationDelay: `${60 + i * 45}ms` }}>{w}</span></span>{" "}</Fragment>
+                ))}
+                <span className="word"><span style={{ animationDelay: "375ms" }}><span className="hl">neidentificate</span>?</span></span>
+              </h1>
+              <p className="enter mt-8 max-w-xl text-lg leading-relaxed text-zinc-700" style={{ animationDelay: "420ms" }}>
+                UCMR-ADA publică liste cu piese folosite pentru care nu a putut stabili cui să plătească. Regăsit le compară cu
+                catalogul tău și îți arată, cu dovezi, unde apar operele tale.
+              </p>
+              <div className="enter mt-9 flex flex-wrap gap-3" style={{ animationDelay: "480ms" }}>
+                <Link href="/inregistrare" className={`${btnPrimary} min-h-12 px-6 text-base`}>Verifică-ți catalogul</Link>
+                <Link href="/login" className={`${btnGhost} min-h-12 px-6 text-base`}>Am deja cont</Link>
+              </div>
+              <MotionHint />
             </div>
-          </div>
-          <div className="enter" style={{ animationDelay: "540ms" }}>
-            <div data-parallax><LedgerDemo /></div>
-            <p className="mt-3 text-xs text-zinc-500">Exemplu ilustrativ. Titlurile și numele din animație sunt inventate.</p>
-          </div>
-        </section>
+            <div className="enter relative" style={{ animationDelay: "540ms" }}>
+              <Vinyl className="absolute -right-24 -top-24 w-72 md:-right-40 md:-top-32 md:w-[27rem]" />
+              <div data-parallax className="relative"><LedgerDemo /></div>
+              <p className="relative mt-3 text-sm text-zinc-500">Exemplu ilustrativ. Titlurile și numele din animație sunt inventate.</p>
+            </div>
+          </section>
+        </div>
 
-        <section aria-label="Rezultate măsurate" className="border-y border-zinc-200">
-          <dl className="mx-auto grid max-w-6xl grid-cols-2 md:grid-cols-4">
-            {STATS.map(([n, l], i) => (
-              <div key={l} className={`px-5 py-8 md:py-10 ${i % 2 ? "border-l border-zinc-200" : ""} ${i > 1 ? "max-md:border-t max-md:border-zinc-200" : ""} md:border-l md:first:border-l-0`}>
-                <dd className="font-display text-6xl leading-none text-zinc-900 md:text-7xl"><CountUp value={n} /></dd>
-                <dt className="mt-3 text-sm text-zinc-500">{l}</dt>
+        <div aria-hidden className="blk blk-1 py-5 md:py-7">
+          <Marquee dir={1} />
+          <Marquee dir={-1} outline />
+        </div>
+
+        <section aria-label="Rezultate măsurate" className="blk blk-2">
+          <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-y-10 px-5 py-14 md:grid-cols-4 md:py-20">
+            {STATS.map(([n, l]) => (
+              <div key={l}>
+                <dd className="font-display text-6xl font-bold leading-none text-zinc-900 md:text-7xl"><CountUp value={n} /></dd>
+                <dt className="mt-3 text-base text-zinc-800">{l}</dt>
               </div>
             ))}
           </dl>
-          <p className="mx-auto max-w-6xl border-t border-zinc-200 px-5 py-3 text-xs text-zinc-500">Măsurat în testele noastre pe trei liste publice UCMR-ADA, comparate celulă cu celulă cu o extragere independentă.</p>
+          <p className="mx-auto max-w-6xl px-5 pb-8 text-sm text-zinc-800">Măsurat în testele noastre pe trei liste publice UCMR-ADA, comparate celulă cu celulă cu o extragere independentă.</p>
         </section>
 
         <section aria-label="Pe scurt" className="mx-auto max-w-6xl px-5 py-24 md:py-36">
-          <ScrollReveal enableBlur={false} baseOpacity={0.16} baseRotation={0} stagger={0.06}
-            wordAnimationEnd="bottom 62%" textClassName="font-display max-w-5xl text-4xl leading-[1.12] text-zinc-900 md:text-6xl md:leading-[1.08]">
+          <ScrollReveal enableBlur={false} baseOpacity={0.14} baseRotation={0} stagger={0.06}
+            wordAnimationEnd="bottom 62%" textClassName="font-display max-w-5xl text-[1.7rem] font-semibold leading-[1.28] text-zinc-900 md:text-[3rem] md:leading-[1.2]">
             Listele sunt PDF-uri cu sute sau mii de rânduri. Regăsit citește fiecare rând, îl compară cu operele tale și îți arată doar ce merită privit.
           </ScrollReveal>
         </section>
 
-        <Section id="cum" n="01" title={<>De la PDF la dosar, <em>în patru pași.</em></>}>
-          <ol data-steps className="relative border-b border-zinc-200">
-            <li aria-hidden className="absolute inset-y-0 -left-3 w-px origin-top bg-accent md:-left-6" data-steps-line />
+        <section id="cum" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-24 md:pb-32">
+          <Heading n={1} title={<>De la PDF la dosar, <em>în patru pași.</em></>} />
+          <ol data-stack className="mt-12 md:mt-16">
             {STEPS.map((s, i) => (
-              <Reveal key={s.title} delay={i * 60}>
-                <li className="row-link grid gap-x-6 gap-y-1 border-t border-zinc-200 py-6 md:grid-cols-[10rem_1fr_1.3fr] md:items-baseline">
-                  <span className="font-mono text-sm tabular-nums text-accent">0{i + 1}</span>
-                  <h3 className="text-xl font-semibold tracking-tight text-zinc-900 md:text-2xl">{s.title}</h3>
-                  <p className="text-zinc-500">{s.text}</p>
-                </li>
-              </Reveal>
+              <li key={s.title} data-stack-card className={`stack-card ${STEP_TONE[i]} mb-5 overflow-hidden rounded-3xl`} style={{ "--i": i } as CSSProperties}>
+                <div className="grid min-h-[17rem] content-between gap-8 p-7 md:min-h-[21rem] md:grid-cols-[auto_1fr] md:items-end md:gap-14 md:p-12">
+                  <span aria-hidden className="font-display text-7xl font-bold leading-none text-zinc-900 md:text-[10rem]">0{i + 1}</span>
+                  <div>
+                    <h3 className="font-display text-3xl leading-[1.12] text-zinc-900 md:text-5xl">{s.title}</h3>
+                    <p className="mt-4 max-w-xl text-lg leading-relaxed text-zinc-800">{s.text}</p>
+                  </div>
+                </div>
+              </li>
             ))}
           </ol>
-        </Section>
+        </section>
 
-        <Section id="verificare" n="02" title={<>Fiecare sugestie vine <em>cu dovada ei.</em></>}>
-          <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+        <section id="verificare" className="mx-auto max-w-6xl scroll-mt-20 border-t border-zinc-200 px-5 py-24 md:py-32">
+          <Heading n={2} title={<>Fiecare sugestie vine <em>cu dovada ei.</em></>} />
+          <div className="mt-12 grid gap-10 md:mt-16 lg:grid-cols-[1.5fr_1fr] lg:items-start">
             <Reveal><ReviewFigure /></Reveal>
             <Reveal delay={80}>
               <ul className="space-y-7">
@@ -187,53 +223,62 @@ export default function Landing() {
                   ["Decizii din tastatură", "Confirmi, respingi sau sari peste fără mouse. Orice decizie se poate anula."],
                   ["Autorul confirmă de pe telefon", "Îi trimiți un link sau un cod QR și răspunde o singură dată."],
                   ["Jurnal care nu poate fi rescris", "Fiecare decizie este legată de cea dinainte. Orice modificare ulterioară se vede."],
-                ].map(([t, d]) => (
-                  <li key={t} className="border-l-2 border-zinc-200 pl-5">
-                    <h3 className="font-semibold text-zinc-900">{t}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-zinc-500">{d}</p>
+                ].map(([t, d], i) => (
+                  <li key={t} className={`border-l-4 pl-5 ${["border-pop1", "border-pop2", "border-pop3"][i % 3]}`}>
+                    <h3 className="font-display text-lg text-zinc-900">{t}</h3>
+                    <p className="mt-1 leading-relaxed text-zinc-600">{d}</p>
                   </li>
                 ))}
               </ul>
             </Reveal>
           </div>
-        </Section>
+        </section>
 
-        <Section n="03" title={<>Pentru cei care <em>scriu, editează sau reprezintă</em> muzică.</>}>
-          <div className="grid border-y border-zinc-200 md:grid-cols-3">
+        <section className="mx-auto max-w-6xl border-t border-zinc-200 px-5 py-24 md:py-32">
+          <Heading n={3} title={<>Pentru cei care <em>scriu, editează sau reprezintă</em> muzică.</>} />
+          <div className="mt-12 grid gap-5 md:mt-16 md:grid-cols-3">
             {WHO.map((w, i) => (
-              <Reveal key={w.title} delay={i * 60} className={`py-8 md:px-8 md:first:pl-0 ${i ? "max-md:border-t md:border-l" : ""} border-zinc-200`}>
-                <SplitText text={w.title} tag="h3" className="font-display text-3xl text-zinc-900" splitType="chars" delay={28} duration={0.8} mask textAlign="left" rootMargin="-40px" />
-                <p className="mt-3 text-sm leading-relaxed text-zinc-500">{w.text}</p>
+              <Reveal key={w.title} delay={i * 70}>
+                <div className="card lift h-full overflow-hidden rounded-2xl">
+                  <div aria-hidden className={`h-2.5 ${WHO_TONE[i]}`} />
+                  <div className="p-7">
+                    <SplitText text={w.title} tag="h3" className="font-display text-2xl text-zinc-900" splitType="chars" delay={28} duration={0.8} mask textAlign="left" rootMargin="-40px" />
+                    <p className="mt-3 leading-relaxed text-zinc-600">{w.text}</p>
+                  </div>
+                </div>
               </Reveal>
             ))}
           </div>
-        </Section>
+        </section>
 
-        <Section id="principii" n="04" title={<>Ce nu face, <em>intenționat.</em></>}>
-          <ol className="border-b border-zinc-200">
-            {RULES.map(([t, d], i) => (
-              <Reveal key={t} delay={i * 60}>
-                <li className="grid gap-x-6 gap-y-1 border-t border-zinc-200 py-6 md:grid-cols-[10rem_1fr_1.3fr] md:items-baseline">
-                  <span className="font-mono text-sm tabular-nums text-zinc-500">0{i + 1}</span>
-                  <h3 className="text-xl font-semibold tracking-tight text-zinc-900 md:text-2xl">{t}</h3>
-                  <p className="text-zinc-500">{d}</p>
-                </li>
-              </Reveal>
-            ))}
-          </ol>
-        </Section>
+        <section id="principii" className="deep scroll-mt-14">
+          <div className="mx-auto max-w-6xl px-5 py-24 md:py-32">
+            <Heading n={4} title={<>Ce nu face, <em>intenționat.</em></>} lead="Patru reguli pe care aplicația nu le poate încălca, oricum ai folosi-o." />
+            <ol className="mt-12 border-b border-zinc-200 md:mt-16">
+              {RULES.map(([t, d], i) => (
+                <Reveal key={t} delay={i * 60}>
+                  <li className="grid gap-x-8 gap-y-2 border-t border-zinc-200 py-7 md:grid-cols-[3.5rem_1fr_1.2fr] md:items-center">
+                    <span aria-hidden className="grid h-11 w-11 place-items-center rounded-full bg-pop1 text-[var(--on-p1)]">
+                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                    </span>
+                    <h3 className="font-display text-xl text-zinc-900 md:text-2xl">{t}</h3>
+                    <p className="text-zinc-600">{d}</p>
+                  </li>
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
 
-        <section className="border-t border-zinc-200">
-          <div className="mx-auto grid max-w-6xl items-end gap-10 px-5 py-24 md:grid-cols-[1fr_auto] md:py-32">
-            <Reveal>
-              <h2 className="font-display max-w-3xl text-5xl leading-[1.02] text-zinc-900 md:text-7xl">Vezi dacă operele tale sunt <em className="text-accent">pe listă.</em></h2>
-              <p className="mt-6 max-w-xl text-lg text-zinc-600">Încarci catalogul și o listă, iar în câteva minute ai prima coadă de verificat.</p>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <Link href="/inregistrare" className={`${btnPrimary} min-h-12 px-6 text-base`}>Creează cont</Link>
-                <Link href="/login" className={`${btnGhost} min-h-12 px-6 text-base`}>Intră în cont</Link>
-              </div>
-            </Reveal>
-            <span aria-hidden data-stamp className="stamp hidden text-3xl md:inline-block" style={{ padding: "14px 22px 10px", borderWidth: 3, borderRadius: 8 }}>Regăsit</span>
+        <section className="blk blk-3 relative overflow-hidden">
+          <Vinyl className="absolute -bottom-40 -right-36 w-80 md:-bottom-56 md:-right-28 md:w-[34rem]" />
+          <div className="relative mx-auto max-w-6xl px-5 py-24 md:py-36">
+            <h2 data-split className="font-display max-w-3xl text-4xl font-bold leading-[1.08] text-zinc-900 md:text-7xl">Vezi dacă operele tale sunt pe listă.</h2>
+            <p className="mt-6 max-w-xl text-lg text-zinc-800">Încarci catalogul și o listă, iar în câteva minute ai prima coadă de verificat.</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link href="/inregistrare" className={`${btnPrimary} min-h-12 px-6 text-base`}>Creează cont</Link>
+              <Link href="/login" className={`${btnGhost} min-h-12 border-zinc-900 px-6 text-base`}>Intră în cont</Link>
+            </div>
           </div>
         </section>
       </main>
@@ -242,7 +287,7 @@ export default function Landing() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-zinc-500">
           <Brand size={22} />
           <span>Prototip al echipei Nimbus Nova, HACKSTAGE 2026. Nu este afiliat cu UCMR-ADA.</span>
-          <LegalLinks />
+          <span className="flex flex-wrap items-center gap-x-3"><MotionToggle /><LegalLinks /></span>
         </div>
       </footer>
     </div>

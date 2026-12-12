@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { LegalLinks } from "@/components/legal";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { PaletteToggle, ThemeToggle } from "@/components/theme-toggle";
 import { Card, PageTitle } from "@/components/ui";
 import { extraNav, useMe } from "../layout";
 
@@ -22,7 +22,7 @@ export default function MorePage() {
         ))}
       </div>
       <p className="mt-6 text-sm text-zinc-500">{me.user.name} · {me.user.email}</p>
-      <p className="mt-3 flex items-center gap-3 text-sm text-zinc-500"><LegalLinks /><ThemeToggle /></p>
+      <p className="mt-3 flex items-center gap-3 text-sm text-zinc-500"><LegalLinks /><PaletteToggle /><ThemeToggle /></p>
     </>
   );
 }
