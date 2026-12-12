@@ -94,7 +94,7 @@ def cmd_match(req: dict) -> dict:
     for g in groups:
         cands, performer_only = [], 0
         for w in (works[i] for i in index.candidates(g)):
-            c = score_pair(g, w)
+            c = score_pair(g, w, common_titles=index.common_titles)
             band = _band(c.total, c.gates, smin, rmin)
             if band == BAND_REJECT:
                 if "G1" in c.gates and any(e.field in ("performer", "label") for e in c.evidence):

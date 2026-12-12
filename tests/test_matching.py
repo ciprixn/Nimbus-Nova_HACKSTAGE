@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from regasit.bridge import cmd_match
 from regasit.catalog.io import load_catalog
 from regasit.match.engine import BAND_REJECT, BAND_REVIEW, BAND_STRONG, WorkIndex, match_groups, score_pair
 from regasit.match.run import load_rows, run
@@ -106,6 +107,38 @@ def test_g5_short_title_without_writer_evidence(catalog):
     assert c.work.work_no == "W2" and "G5" in c.gates and c.band == BAND_REVIEW
 
 
+def test_g5_common_title_at_custom_api_threshold():
+    # A title alone scores 2. At this lowered threshold the gate is decisive.
+    works = [
+        {"id": 1, "title": "În lipsa ta", "writers": [{"last_name": "Popescu", "first_name": "Ion"}]},
+        {"id": 2, "title": "Inlipsa ta (Live)"},
+        {"id": 3, "title": "Un singur drum", "alt_titles": ["Un singur drum"]},
+    ]
+    rows = [row("In lipsa ta"), row("In lipsa ta", "Ion Popescu"), row("Un singur drum")]
+    result = cmd_match({"works": works, "strong_min": 2,
+                        "lines": [{"id": i, "raw": r} for i, r in enumerate(rows, 1)]})
+    matches = {g["line_ids"][0]: g["candidates"] for g in result["groups"]}
+    assert len(matches[1]) == 2
+    assert all(c["band"] == BAND_REVIEW and "G5" in c["gates"] for c in matches[1])
+    assert matches[2][0]["band"] == BAND_STRONG and "G5" not in matches[2][0]["gates"]
+    assert matches[3][0]["band"] == BAND_STRONG and "G5" not in matches[3][0]["gates"]
+
+
+def test_g5_frequency_cutoff_and_ties(catalog):
+    from dataclasses import replace
+    from regasit.normalize.text import parse_title
+
+    # 101 distinct titles: the second rank is tied. Lower repeats stay out.
+    titles = [f"Un titlu {i}" for i in range(101)]
+    titles += [titles[0]] * 3 + [titles[1], titles[2]] * 2 + [titles[3]]
+    works = [replace(catalog.works[0], work_no=str(i), title=parse_title(t), alt_titles=[])
+             for i, t in enumerate(titles)]
+    assert WorkIndex(works).common_titles == {parse_title(t).compact for t in titles[:3]}
+    assert not WorkIndex([]).common_titles
+    _, c = best(replace(catalog, works=works), title=titles[0])
+    assert "G5" in c.gates and c.band == BAND_REVIEW
+
+
 def test_title_contained_in_longer_title_is_not_exact(catalog):
     lex = build_lexicon(catalog.writer_names())
     groups, _ = group_lines([normalize_line(row(title="Te Iubesc"), lex)])
@@ -150,12 +183,12 @@ def _reportable(group, work):
     return "G1" not in c.gates or any(e.field in ("performer", "label") for e in c.evidence)
 
 
-def _brute_force(groups, catalog, top=5):
+def _brute_force(groups, catalog, common_titles, top=5):
     out = []
     for g in groups:
         cands, rejected, performer_only = [], 0, 0
         for w in catalog.works:
-            c = score_pair(g, w)
+            c = score_pair(g, w, common_titles=common_titles)
             if c.band == BAND_REJECT:
                 rejected += 1
                 if "G1" in c.gates and any(e.field in ("performer", "label") for e in c.evidence):
@@ -178,7 +211,7 @@ def _assert_index_is_lossless(groups, catalog):
         assert not missed, (g.title_core, g.writers, missed)
     got = [([(c.work.work_no, c.total, c.band, tuple(c.gates)) for c in r.candidates], r.rejected, r.performer_only)
            for r in match_groups(groups, catalog)]
-    assert got == _brute_force(groups, catalog)
+    assert got == _brute_force(groups, catalog, index.common_titles)
     return scored
 
 

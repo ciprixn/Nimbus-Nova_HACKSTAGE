@@ -16,6 +16,7 @@ STRONG >= 10 and REJECT < 0, still uncalibrated.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from math import ceil
 
 from rapidfuzz import fuzz, process
 from rapidfuzz.distance import JaroWinkler
@@ -143,7 +144,8 @@ def _writer_evidence(group: UsageGroup, work: Work) -> Evidence:
                     score=float(agreeing))
 
 
-def score_pair(group: UsageGroup, work: Work) -> Candidate:
+def score_pair(group: UsageGroup, work: Work, *,
+               common_titles: frozenset[str] = frozenset()) -> Candidate:
     ev: list[Evidence] = []
 
     level, s = _title_level(group, work.title.core, work.title.compact)
@@ -199,8 +201,10 @@ def score_pair(group: UsageGroup, work: Work) -> Candidate:
         cap("G3")                                   # usage line has no title
     if "author_equals_performer" in group.flags and writer_strong and not title_strong:
         cap("G4")                                   # writer may be a copied performer
-    if group.title_core and len(group.title_core.split()) <= 2 and not writer_strong:
-        cap("G5")                                   # short title without writer evidence
+    if group.title_core and not writer_strong:
+        if (len(group.title_core.split()) <= 2 or group.title_compact in common_titles
+                or (title_strong and work.title.compact in common_titles)):
+            cap("G5")                               # short or common title without writer evidence
     return Candidate(work, total, band, ev, gates)
 
 
@@ -236,6 +240,12 @@ class WorkIndex:
                 self._performer.setdefault(p, set()).add(i)
             if w.label:
                 self._label.setdefault(w.label, set()).add(i)
+        # G5: top 1% of distinct title keys by number of works, including
+        # ties. A singleton is never common. The sets count an alias and a
+        # primary title on the same work just once, even with spacing changes.
+        counts = sorted((len(ids) for ids in self._compact.values()), reverse=True)
+        cutoff = max(2, counts[ceil(len(counts) / 100) - 1]) if counts else 2
+        self.common_titles = frozenset(k for k, ids in self._compact.items() if len(ids) >= cutoff)
         self._titles = list(self._title)
         self._title_hits: dict[str, frozenset[int]] = {}
 
@@ -277,7 +287,7 @@ def match_groups(groups: list[UsageGroup], catalog: Catalog, top: int = 5) -> li
         proposed = index.candidates(g)
         res = GroupResult(group=g, candidates=[], rejected=len(catalog.works) - len(proposed))
         for i in proposed:
-            c = score_pair(g, catalog.works[i])
+            c = score_pair(g, catalog.works[i], common_titles=index.common_titles)
             if c.band == BAND_REJECT:
                 res.rejected += 1
                 if "G1" in c.gates and any(e.field in ("performer", "label") for e in c.evidence):
