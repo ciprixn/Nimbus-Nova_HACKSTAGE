@@ -1,0 +1,5 @@
+# Names that must never appear in demo data (plan rule R7: jury members and
+# their companies). One folded token or phrase per line. The team must
+# complete this list before any demo.
+cotoi
+motans
