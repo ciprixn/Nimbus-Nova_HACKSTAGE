@@ -36,15 +36,15 @@ export function Section({ n, title, children }: { n: string; title: string; chil
 
 export function LegalShell({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   return (
-    <div>
+    <div className="policy">
       <a href="#continut" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-on-primary">Sari la conținut</a>
       <header className="border-b border-zinc-200">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-5">
+        <div className="mx-auto flex h-20 max-w-5xl items-center justify-between px-5">
           <Link href="/" aria-label="Regăsit, prima pagină"><Brand size={24} /></Link>
           <LegalLinks className="text-sm text-zinc-500" />
         </div>
       </header>
-      <main id="continut" className="mx-auto max-w-4xl px-5 pb-20 pt-14">
+      <main id="continut" className="mx-auto max-w-5xl px-5 pb-20 pt-14">
         <p className="label">Versiunea din {LEGAL_VERSION}</p>
         <h1 className="font-display mt-5 text-4xl leading-[1.12] text-zinc-900 md:text-5xl">{title}</h1>
         <p className="mb-12 mt-6 max-w-2xl text-lg leading-relaxed text-zinc-600">{lead}</p>

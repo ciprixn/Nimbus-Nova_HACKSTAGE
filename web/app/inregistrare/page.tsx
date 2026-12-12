@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { post, setAuthor, setToken } from "@/lib/api";
 import { btnPrimary, ErrorBox, input } from "@/components/ui";
 import { AuthShell } from "@/components/auth";
@@ -12,9 +13,11 @@ const TYPES = [
   { id: "manager", title: "Manager", text: "Lucrezi pentru mai mulți autori." },
 ] as const;
 
-export default function RegisterPage() {
+export default function RegisterPage(){return <Suspense><RegisterForm/></Suspense>}
+function RegisterForm() {
+  const initial=useSearchParams().get("tip")
   const router = useRouter();
-  const [type, setType] = useState<(typeof TYPES)[number]["id"]>("author");
+  const [type, setType] = useState<(typeof TYPES)[number]["id"]>(initial==="publisher"||initial==="manager"?initial:"author");
   const [f, setF] = useState({ name: "", account_name: "", email: "", password: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

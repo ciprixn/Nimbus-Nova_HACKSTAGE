@@ -29,7 +29,7 @@ function Queue() {
 
   return (
     <>
-      <PageTitle title="Verificare" sub="Linii din liste care seamănă cu o operă din catalogul tău. Tu decizi pentru fiecare." />
+      <PageTitle title="Potriviri" sub="Compară titlurile și autorii cu datele din catalog. Deschide o sugestie pentru a lua o decizie." />
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <div role="group" aria-label="Stare" className="flex flex-wrap gap-2">
           {STATUSES.map((s) => <Pill key={s} on={status === s} onClick={() => set("status", s)}>{t(STATUS, s)}</Pill>)}
@@ -52,11 +52,11 @@ function Queue() {
       )}
 
       {data && data.items.length > 0 && (
-        <ul className="stagger overflow-hidden rounded-xl border border-zinc-200">
+        <ul className="queue-sheet stagger overflow-hidden rounded-xl border border-zinc-200">
           {data.items.map((g) => (
             <li key={g.group_id} className="border-b border-zinc-200 last:border-b-0" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 84px" }}>
               <Link href={`/app/verificare/${g.group_id}`} className="row-link grid gap-x-6 gap-y-2 px-4 py-4 md:grid-cols-[1.1fr_1.1fr_auto] md:items-center md:px-5">
-                <div className="min-w-0">
+                <div className="min-w-0 queue-title">
                   <div className="truncate font-medium text-zinc-900">{g.title || <span className="text-zinc-500">fără titlu</span>}</div>
                   <div className="truncate text-sm text-zinc-500">{g.writers.join(" / ") || "fără autor"}</div>
                 </div>

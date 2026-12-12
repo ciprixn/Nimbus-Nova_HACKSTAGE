@@ -38,7 +38,7 @@ export default function RosterPage() {
       {error && <ErrorBox>{error}</ErrorBox>}
       {err && <ErrorBox>{err}</ErrorBox>}
       {data && data.items.length === 0 && <Empty>Niciun autor adăugat încă.</Empty>}
-      <div className="stagger grid gap-3 md:grid-cols-2">
+      <div className="artist-grid stagger grid gap-3 md:grid-cols-2">
         {data?.items.map((a) => (
           <Card key={a.id} className="flex items-center justify-between gap-3 p-4">
             <div>

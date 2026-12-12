@@ -35,7 +35,7 @@ export default function AuthorConfirmPage() {
   const done = sent ?? (data?.answered ? data.outcome : null);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-md px-5 py-8">
+    <div className="confirmation mx-auto max-w-lg">
       <Brand />
 
       {error && <p className="mt-10 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800">{error}</p>}

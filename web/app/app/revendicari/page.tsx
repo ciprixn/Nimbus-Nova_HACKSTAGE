@@ -19,7 +19,7 @@ export default function ClaimsPage() {
           const done = c.checklist.filter((x) => x.done).length;
           return (
             <Link key={c.id} href={`/app/revendicari/${c.id}`}>
-              <Card className="mb-2 p-4 transition hover:border-emerald-300">
+              <Card className="claim-row mb-2 p-4 transition hover:border-emerald-300">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="font-medium text-zinc-900">{c.work.title}</div>
@@ -27,7 +27,7 @@ export default function ClaimsPage() {
                       Dosar #{c.id} · {c.line_count ?? c.lines?.length ?? 0} linii · {done}/{c.checklist.length} pași făcuți
                     </div>
                   </div>
-                  <Chip tone={c.status === "draft" ? "gray" : "green"}>{t(CLAIM_STATUS, c.status)}</Chip>
+                  <div className="flex items-center gap-4"><progress aria-label="Completare dosar" value={done} max={c.checklist.length||1}/><Chip tone={c.status === "draft" ? "gray" : "green"}>{t(CLAIM_STATUS, c.status)}</Chip></div>
                 </div>
               </Card>
             </Link>

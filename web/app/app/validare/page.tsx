@@ -21,7 +21,7 @@ export default function ValidatorPage() {
 
   return (
     <>
-      <PageTitle title="Datele catalogului" sub="Probleme în catalog care pot face ca o operă să ajungă „neidentificată”: coduri greșite, cote care nu dau 100%, autori lipsă." />
+      <PageTitle title="Validare catalog" sub="Probleme în catalog care pot face ca o operă să ajungă „neidentificată”: coduri greșite, cote care nu dau 100%, autori lipsă." />
       {error && <ErrorBox>{error}</ErrorBox>}
       <div className="mb-4 flex flex-wrap gap-2">
         {SEVS.map((s) => (
@@ -34,7 +34,7 @@ export default function ValidatorPage() {
       {data && items.length === 0 && <Empty>Nicio problemă găsită.</Empty>}
       <div className="stagger space-y-3">
         {[...byWork.entries()].map(([wid, rs]) => (
-          <Card key={wid} className="p-4">
+          <Card key={wid} className="validation-record p-4">
             <div className="font-medium text-zinc-900">{title.get(wid) ?? `Opera #${wid}`}</div>
             <ul className="mt-2 space-y-1.5">
               {rs.map((r, i) => (

@@ -45,7 +45,7 @@ function LineCells({ l }: { l: GroupDetail["lines"][number] }) {
 
 function CandidateCard({ c, n, onConfirm, disabled }: { c: Candidate; n: number; onConfirm: () => void; disabled: boolean }) {
   return (
-    <Card className="p-4">
+    <Card className="review-match p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="font-medium text-zinc-900">{c.work.title}</div>

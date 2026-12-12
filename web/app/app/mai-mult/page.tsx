@@ -10,7 +10,7 @@ export default function MorePage() {
   if (!me) return null;
   return (
     <>
-      <PageTitle title="Mai mult" />
+      <PageTitle title="Bibliotecă și setări" />
       <div className="stagger space-y-2">
         {extraNav(me).map((n) => (
           <Link key={n.href} href={n.href}>

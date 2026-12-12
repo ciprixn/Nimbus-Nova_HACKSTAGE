@@ -43,7 +43,7 @@ export default function AccountPage() {
   return (
     <>
       <PageTitle title="Contul meu" sub="Datele tale și ce poți face cu ele." />
-      <div className="max-w-2xl space-y-5">
+      <div className="account-grid">
         {error && <ErrorBox>{error}</ErrorBox>}
 
         <Card className="p-5">

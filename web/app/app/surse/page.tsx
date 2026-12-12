@@ -1,4 +1,5 @@
 "use client";
+import { FileText, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { upload, type Page, type Source } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
@@ -62,14 +63,15 @@ export default function SourcesPage() {
       <div className="stagger space-y-3">
         {data?.items.map((s) => (
           <Card key={s.id} className="p-4">
-            <button className="flex w-full flex-wrap items-center justify-between gap-2 text-left" onClick={() => setOpen(open === s.id ? null : s.id)}>
-              <div>
+            <button className="flex w-full flex-wrap items-center justify-between gap-2 text-left" aria-expanded={open===s.id} onClick={() => setOpen(open === s.id ? null : s.id)}>
+              <span className="source-icon"><FileText size={23}/></span>
+              <div className="grow">
                 <div className="font-medium text-zinc-900">Neidentificate {s.code || s.filename}</div>
                 <div className="text-sm text-zinc-500">
                   {t(KIND, s.kind)} · {s.rows ?? "–"} rânduri · {s.pages ?? "–"} pagini · {new Date(s.uploaded_at).toLocaleString("ro-RO")}
                 </div>
               </div>
-              <Chip tone={tone(s.status)}>{t(SOURCE_STATUS, s.status)}</Chip>
+              <Chip tone={tone(s.status)}>{t(SOURCE_STATUS, s.status)}</Chip><ChevronDown size={18} className={open===s.id?"rotate-180":""}/>
             </button>
             {s.error && <div className="mt-3"><ErrorBox>{s.error}</ErrorBox></div>}
             {open === s.id && s.checks.length > 0 && (

@@ -5,7 +5,7 @@ import { MOTION_KEY, motionOn, subscribeMotion } from "@/lib/motion-pref";
 const THEME_KEY = "regasit_theme";
 const PALETTE_KEY = "regasit_palette";
 const PALETTES = ["festival", "tropic", "cherry"] as const;
-const PALETTE_NAMES: Record<string, string> = { festival: "Festival", tropic: "Tropic", cherry: "Cherry" };
+const PALETTE_NAMES: Record<string, string> = { festival: "Cobalt", tropic: "Pădure", cherry: "Carmin" };
 
 /** Runs before first paint (inlined in <head>): saved theme, saved palette, and whether motion is on. */
 export const themeScript = `try{var d=document.documentElement,s=localStorage;if(s.getItem("${THEME_KEY}")==="dark")d.dataset.theme="dark";var p=s.getItem("${PALETTE_KEY}");if(p)d.dataset.palette=p;var m=s.getItem("${MOTION_KEY}");if(m==="off"||(m!=="on"&&matchMedia("(prefers-reduced-motion: reduce)").matches))d.dataset.motion="off"}catch(e){}`;

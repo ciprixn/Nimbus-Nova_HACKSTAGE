@@ -1,4 +1,5 @@
 "use client";
+import {AudioLines,Disc3,Orbit} from "lucide-react";
 import { useRef, useState } from "react";
 import { API, upload, type Page, type Work } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
@@ -31,8 +32,8 @@ export default function CatalogPage() {
   return (
     <>
       <PageTitle
-        title="Catalog"
-        sub="Operele tale, cu autorii lor. Cu ele se compară listele. Poți importa un fișier Excel (.xlsx) sau CSV, cu antetele tale: Titlu, Autor sau Compozitor și Textier, Interpret, ISWC."
+        title="Catalog muzical"
+        sub="Importă opere din Excel sau CSV. Poți păstra coloanele tale pentru titlu, autori, interpreți și ISWC."
         action={
           <div className="flex gap-2">
             <a className={btnGhost} href={`${API}/catalog/template.csv`}>Șablon CSV</a>
@@ -55,9 +56,11 @@ export default function CatalogPage() {
       <input className={`${input} mb-4 max-w-sm`} placeholder="Caută după titlu…" value={q} onChange={(e) => setQ(e.target.value)} />
       {data && data.items.length === 0 && <Empty>Nicio operă în catalog.</Empty>}
 
-      <div className="stagger grid gap-3 md:grid-cols-2">
+      <div className="track-list stagger grid gap-3 md:grid-cols-2">
         {data?.items.map((w) => (
           <Card key={w.id} className="p-4">
+            <div className="mini" aria-hidden>{w.id%3===0?<Disc3 size={33}/>:w.id%3===1?<AudioLines size={35}/>:<Orbit size={31}/>}</div>
+            <div className="flex-1 min-w-0 break-words">
             <div className="flex items-start justify-between gap-2">
               <div className="font-medium text-zinc-900">{w.title}</div>
               <span className="shrink-0 font-mono text-xs text-zinc-400">{w.work_no}</span>
@@ -70,7 +73,7 @@ export default function CatalogPage() {
               {w.performers.map((p) => <Chip key={p}>{p}</Chip>)}
               {/demo/i.test(w.nota) && <Chip tone="amber">DEMO</Chip>}
             </div>
-          </Card>
+          </div></Card>
         ))}
       </div>
       {data && <p className="mt-4 text-sm text-zinc-500">{data.total} opere în total</p>}

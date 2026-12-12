@@ -32,7 +32,7 @@ export default function ClaimPage() {
       <Link href="/app/revendicari" className="text-sm text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline">← Dosare</Link>
       <div className="mb-4 mt-2 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl leading-[1.12] text-zinc-900 md:text-4xl">{c.work.title}</h1>
+          <h1 className="font-display text-3xl leading-[1.12] text-primary md:text-5xl">{c.work.title}</h1>
           <p className="mt-2 text-sm text-zinc-500">Dosar #{c.id} · pregătit de {c.created_by}</p>
         </div>
         <button className={btnPrimary} onClick={() => act(() => download(`/claims/${c.id}/download`, `revendicare_${c.id}.zip`))}>
