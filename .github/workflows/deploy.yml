@@ -1,0 +1,64 @@
+name: test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: engine tests
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q -e ".[dev]"
+          .venv/bin/python -m pytest -q
+      - name: api tests (end to end, uses the engine)
+        working-directory: server
+        run: go vet ./... && go test ./...
+      - uses: actions/setup-node@v4
+        if: hashFiles('web/package-lock.json') != ''
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: web lint and build
+        if: hashFiles('web/package-lock.json') != ''
+        working-directory: web
+        env:
+          NEXT_PUBLIC_API: /api/v1
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm run build
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: trigger VPS deploy and wait for this commit to be live
+        run: |
+          curl -fsS -X POST https://regasit.nimbusnova.cc/__deploy || true
+          for i in $(seq 1 90); do
+            v=$(curl -fsS https://regasit.nimbusnova.cc/api/v1/health | python3 -c 'import sys,json;print(json.load(sys.stdin).get("version",""))' || true)
+            if [ "$v" = "$GITHUB_SHA" ]; then echo "live: $v"; exit 0; fi
+            sleep 20
+            [ $((i % 9)) -eq 0 ] && curl -fsS -X POST https://regasit.nimbusnova.cc/__deploy || true
+          done
+          echo "deployed version is '$v', expected $GITHUB_SHA"; exit 1

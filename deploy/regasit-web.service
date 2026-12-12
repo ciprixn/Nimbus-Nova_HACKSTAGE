@@ -1,0 +1,16 @@
+[Unit]
+Description=Regasit web (Next.js)
+After=network.target regasit-api.service
+
+[Service]
+User=regasit
+Group=regasit
+WorkingDirectory=/opt/regasit/src/web
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/npx next start -p 3020 -H 127.0.0.1
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

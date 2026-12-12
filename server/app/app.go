@@ -18,6 +18,9 @@ import (
 
 const Prefix = "/api/v1"
 
+// Version is the deployed commit, set with -ldflags "-X regasit/server/app.Version=<sha>".
+var Version = "dev"
+
 // Config comes from the environment; see README.
 type Config struct {
 	Root      string // repo root (python engine lives in Root/regasit)
@@ -282,10 +285,14 @@ func (a *App) routes() {
 		sp := strings.SplitN(pattern, " ", 2)
 		m.HandleFunc(sp[0]+" "+Prefix+sp[1], a.h(fn))
 	}
-	r("GET /health", func(w http.ResponseWriter, _ *http.Request) error { return ok(w, map[string]any{"ok": true}) })
+	r("GET /health", func(w http.ResponseWriter, _ *http.Request) error {
+		return ok(w, map[string]any{"ok": true, "version": Version})
+	})
 
-	r("POST /auth/register", a.register)
-	r("POST /auth/login", a.login)
+	loginLimit := newLimiter(env2int("REGASIT_LOGIN_PER_MIN", 10), time.Minute)
+	registerLimit := newLimiter(env2int("REGASIT_REGISTER_PER_10MIN", 5), 10*time.Minute)
+	r("POST /auth/register", a.limit(registerLimit, a.register))
+	r("POST /auth/login", a.limit(loginLimit, a.login))
 	r("GET /me", a.me)
 	r("DELETE /me", a.deleteMe)
 	r("GET /me/export", a.exportMe)
@@ -348,4 +355,11 @@ func wrapf(err error, f string, args ...any) error {
 		return nil
 	}
 	return fmt.Errorf(f+": %w", append(args, err)...)
+}
+
+func env2int(k string, def int) int {
+	if n, err := strconv.Atoi(os.Getenv(k)); err == nil && n > 0 {
+		return n
+	}
+	return def
 }

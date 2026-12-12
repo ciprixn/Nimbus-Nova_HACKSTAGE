@@ -10,6 +10,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"regexp"
 	"time"
 
 	"regasit/server/app"
@@ -50,6 +51,8 @@ func envOr(k, def string) string {
 	return def
 }
 
+var confirmToken = regexp.MustCompile(`/confirm/[^/]+`)
+
 type statusWriter struct {
 	http.ResponseWriter
 	status int
@@ -62,6 +65,7 @@ func logRequests(h http.Handler) http.Handler {
 		t := time.Now()
 		sw := &statusWriter{w, 200}
 		h.ServeHTTP(sw, r)
-		log.Printf("%s %s %d %s", r.Method, r.URL.Path, sw.status, time.Since(t).Round(time.Millisecond))
+		// no IPs; author confirmation tokens are masked
+		log.Printf("%s %s %d %s", r.Method, confirmToken.ReplaceAllString(r.URL.Path, "/confirm/***"), sw.status, time.Since(t).Round(time.Millisecond))
 	})
 }

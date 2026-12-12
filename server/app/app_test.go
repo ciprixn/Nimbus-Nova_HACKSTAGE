@@ -28,6 +28,8 @@ type tc struct {
 
 func newTC(t *testing.T) *tc {
 	t.Helper()
+	t.Setenv("REGASIT_LOGIN_PER_MIN", "1000")
+	t.Setenv("REGASIT_REGISTER_PER_10MIN", "1000")
 	cfg := ConfigFromEnv()
 	cfg.DataDir = t.TempDir()
 	cfg.DBPath = filepath.Join(cfg.DataDir, "test.db")
@@ -434,5 +436,20 @@ func TestNoCurrency(t *testing.T) {
 		if pat.Match(b) {
 			t.Fatal(f)
 		}
+	}
+}
+
+func TestRateLimit(t *testing.T) {
+	l := newLimiter(3, time.Minute)
+	for i := 0; i < 3; i++ {
+		if !l.allow("1.2.3.4") {
+			t.Fatal("blocked early")
+		}
+	}
+	if l.allow("1.2.3.4") {
+		t.Fatal("not blocked")
+	}
+	if !l.allow("5.6.7.8") {
+		t.Fatal("other client blocked")
 	}
 }
