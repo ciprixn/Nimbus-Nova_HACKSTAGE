@@ -20,3 +20,17 @@ python -m venv .venv
 ```
 
 The parser rebuilds the table from the drawn cell borders (see `regasit/ingest/ucmr_pdf.py`). A file must pass its validation checks before it is imported.
+
+## Backend (API)
+
+```bash
+uv venv -p 3.12 .venv && uv pip install -p .venv -e ".[api,dev]"
+.venv/bin/python -m scripts.seed          # demo users, password "regasit-demo"
+.venv/bin/uvicorn api.main:app --port 8000
+.venv/bin/python -m pytest -q
+```
+
+Docs at `http://localhost:8000/api/v1/docs`. Contract: `docs/SPLIT.md`.
+Env: `REGASIT_DATA` (db + uploads, default `var/`), `REGASIT_DB`, `REGASIT_SECRET`,
+`REGASIT_CORS` (comma list, default `http://localhost:3000`), `REGASIT_PUBLIC_URL`
+(base for author confirmation links).
