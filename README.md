@@ -1,4 +1,6 @@
-# Regăsit — Nimbus Nova @ HACKSTAGE
+# nimbus nova cu diamante
+
+Regăsit — Nimbus Nova @ HACKSTAGE
 
 Starting over from a researched plan. Nothing is implemented yet.
 
