@@ -1,3 +1,5 @@
+<p align="center"><strong>English</strong> &nbsp;·&nbsp; <a href="README.ro.md" lang="ro">Română</a></p>
+
 <h1 align="center">
   <a href="https://repertus.nimbusnova.cc/"><img src="docs/assets/repertus.svg" width="100%" alt="Repertus — Muzica ta, regăsită. Built by Nimbus Nova for HACKSTAGE 2026"></a>
 </h1>
