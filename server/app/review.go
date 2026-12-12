@@ -503,6 +503,7 @@ type Event struct {
 	WorkID                 sql.NullInt64
 	ReasonCode, Note       sql.NullString
 	PrevHash, Hash         string
+	Display                string // actor as shown; not hashed
 }
 
 const eventCols = "id, account_id, group_id, action, work_id, actor, ts, reason_code, note, prev_hash, hash"
@@ -522,7 +523,19 @@ func (a *App) events(where string, args ...any) ([]Event, error) {
 		}
 		out = append(out, e)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	rows.Close()
+	names := map[string]string{}
+	for i := range out {
+		ref := out[i].Actor
+		if _, ok := names[ref]; !ok {
+			names[ref] = a.actorName(ref)
+		}
+		out[i].Display = names[ref]
+	}
+	return out, nil
 }
 
 func nullInt(n sql.NullInt64) any {
@@ -534,7 +547,7 @@ func nullInt(n sql.NullInt64) any {
 
 func (e *Event) out() map[string]any {
 	return map[string]any{"id": e.ID, "group_id": e.GroupID, "action": e.Action, "work_id": nullInt(e.WorkID),
-		"actor": e.Actor, "ts": e.TS, "reason_code": nullStr(e.ReasonCode), "note": nullStr(e.Note),
+		"actor": e.shownActor(), "ts": e.TS, "reason_code": nullStr(e.ReasonCode), "note": nullStr(e.Note),
 		"prev_hash": e.PrevHash, "hash": e.Hash}
 }
 
@@ -555,7 +568,8 @@ func (a *App) appendEvent(e *Event) error {
 	auditMu.Lock()
 	defer auditMu.Unlock()
 	prev := genesis
-	_ = a.DB.QueryRow("SELECT hash FROM decision_events ORDER BY id DESC LIMIT 1").Scan(&prev)
+	// one chain per account, so deleting an account (GDPR) leaves the others intact
+	_ = a.DB.QueryRow("SELECT hash FROM decision_events WHERE account_id=? ORDER BY id DESC LIMIT 1", e.AccountID).Scan(&prev)
 	e.TS = nowISO()
 	e.PrevHash = prev
 	e.Hash = digest(prev, e)
@@ -573,13 +587,17 @@ func (a *App) verifyAudit() (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	prev := genesis
+	prev := map[int64]string{}
 	for i := range evs {
 		e := &evs[i]
-		if e.PrevHash != prev || e.Hash != digest(prev, e) {
+		p, seen := prev[e.AccountID]
+		if !seen {
+			p = genesis
+		}
+		if e.PrevHash != p || e.Hash != digest(p, e) {
 			return map[string]any{"ok": false, "checked": i, "first_broken_id": e.ID}, nil
 		}
-		prev = e.Hash
+		prev[e.AccountID] = e.Hash
 	}
 	return map[string]any{"ok": true, "checked": len(evs), "first_broken_id": nil}, nil
 }
@@ -654,7 +672,7 @@ func (a *App) decide(w http.ResponseWriter, r *http.Request) error {
 	if st, _ := replay(evs); b.Action == "UNDO" && st == "pending" {
 		return fail(409, "nothing_to_undo", "Nu există nicio decizie de anulat.")
 	}
-	e := Event{AccountID: s.AccountID(), GroupID: g.ID, Action: b.Action, Actor: s.Actor()}
+	e := Event{AccountID: s.AccountID(), GroupID: g.ID, Action: b.Action, Actor: s.ActorRef()}
 	if b.WorkID != nil {
 		e.WorkID = sql.NullInt64{Int64: *b.WorkID, Valid: true}
 	}
@@ -679,3 +697,10 @@ func (a *App) decide(w http.ResponseWriter, r *http.Request) error {
 }
 
 var _ = json.RawMessage{}
+
+func (e *Event) shownActor() string {
+	if e.Display != "" {
+		return e.Display
+	}
+	return e.Actor
+}

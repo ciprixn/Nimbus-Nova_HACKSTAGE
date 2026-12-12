@@ -287,6 +287,8 @@ func (a *App) routes() {
 	r("POST /auth/register", a.register)
 	r("POST /auth/login", a.login)
 	r("GET /me", a.me)
+	r("DELETE /me", a.deleteMe)
+	r("GET /me/export", a.exportMe)
 	r("GET /roster", a.roster)
 	r("POST /roster", a.rosterAdd)
 

@@ -69,6 +69,8 @@ Errors return `{ "error": { "code": "…", "message_ro": "…" } }` with a 4xx/5
 | POST | `/auth/register` | `{name, email, password, account_type: "publisher"\|"author"\|"manager", account_name}` → `{token, user}` |
 | POST | `/auth/login` | `{email, password}` → `{token, user}` |
 | GET | `/me` | → `{user: {id, name, email, role: "admin"\|"reviewer"\|"viewer"}, account: {id, name, type}, demo, thresholds_calibrated}` |
+| DELETE | `/me` | GDPR erasure → 204. Deletes the user; if they are the account's last admin, deletes the whole account (a manager's authors included) and all its data and uploads |
+| GET | `/me/export` | GDPR export → JSON `{exported_at, user, accounts: [{…account, settings, users, works, sources, decisions, claims}]}` |
 | GET | `/roster` | manager only → authors the manager acts for |
 | POST | `/roster` | `{name, email?}` → roster entry |
 
@@ -161,7 +163,10 @@ pending, last_run_id`; `GET /runs`; `DELETE /sources/{id}`; queue `?q=`;
 decision response `group_status`; claim `notice`, `PATCH /claims/{id}/checklist
 {index, done}`, `PATCH /claims/{id}/status {status}`; `POST /admin/users {name,
 email, password, role}`; confirmation link response `token`; public confirm GET
-`answered`, `outcome`, `writers[].is_you`. Validator rule codes: `ID_ISWC,
+`answered`, `outcome`, `writers[].is_you`; `DELETE /me`, `GET /me/export`.
+Audit log: one hash chain per account; `actor` in stored events is `user:<id>`
+(shown as `Name <email>`, or `Utilizator șters` after deletion). The server
+logs method, path, status and duration per request; no IP addresses. Validator rule codes: `ID_ISWC,
 ID_ISWC_MISSING, ID_IPI, S1, S1_INVALID, S1_MISSING, S3, S5, S6, S7, N3,
 N_DUP_IPI, N1, N2, N7`.
 

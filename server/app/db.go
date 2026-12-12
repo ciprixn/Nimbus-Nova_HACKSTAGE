@@ -231,6 +231,24 @@ type Scope struct {
 func (s *Scope) AccountID() int64 { return s.Account.ID }
 func (s *Scope) Actor() string    { return s.User.Name + " <" + s.User.Email + ">" }
 
+// ActorRef identifies the user in the hashed audit log without personal data,
+// so a deleted user's name and e-mail can disappear without breaking hashes.
+func (s *Scope) ActorRef() string { return "user:" + strconv.FormatInt(s.User.ID, 10) }
+
+const deletedUser = "Utilizator șters"
+
+func (a *App) actorName(ref string) string {
+	id, err := strconv.ParseInt(strings.TrimPrefix(ref, "user:"), 10, 64)
+	if !strings.HasPrefix(ref, "user:") || err != nil {
+		return ref
+	}
+	var name, email string
+	if a.DB.QueryRow("SELECT name, email FROM users WHERE id=?", id).Scan(&name, &email) != nil {
+		return deletedUser
+	}
+	return name + " <" + email + ">"
+}
+
 func (a *App) currentUser(r *http.Request) (*User, error) {
 	h := r.Header.Get("Authorization")
 	if len(h) < 7 || !strings.EqualFold(h[:7], "bearer ") {

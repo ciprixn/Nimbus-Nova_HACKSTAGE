@@ -23,6 +23,7 @@ import (
 type tc struct {
 	t   *testing.T
 	srv *httptest.Server
+	app *App
 }
 
 func newTC(t *testing.T) *tc {
@@ -39,7 +40,7 @@ func newTC(t *testing.T) *tc {
 	}
 	srv := httptest.NewServer(a)
 	t.Cleanup(srv.Close)
-	return &tc{t, srv}
+	return &tc{t, srv, a}
 }
 
 func (c *tc) do(method, path, token string, body any) (int, map[string]any, []byte) {
@@ -347,6 +348,63 @@ func TestAPI(t *testing.T) {
 		}
 		if st, _, _ := c.do("GET", "/admin/users", c.login("autor@regasit.local"), nil); st != 200 {
 			t.Fatal("account admin")
+		}
+	})
+
+	t.Run("gdpr export and delete", func(t *testing.T) {
+		h := c.login("editura@regasit.local")
+		ex := c.must("GET", "/me/export", h, nil)
+		acc := ex["accounts"].([]any)[0].(map[string]any)
+		if len(acc["works"].([]any)) != 40 || len(acc["decisions"].([]any)) == 0 || len(acc["claims"].([]any)) == 0 {
+			t.Fatal("export incomplete", len(acc["works"].([]any)), len(acc["decisions"].([]any)), len(acc["claims"].([]any)))
+		}
+		if a0 := acc["decisions"].([]any)[0].(map[string]any)["actor"]; a0 != "Editor Demo <editura@regasit.local>" {
+			t.Fatal("actor display", a0)
+		}
+		// a second admin's account: deleting a non-last admin keeps the account
+		c.must("POST", "/admin/users", h, map[string]any{"name": "Coleg", "email": "coleg@regasit.local",
+			"password": "parola-coleg", "role": "admin"})
+		hc := c.must("POST", "/auth/login", "", map[string]any{"email": "coleg@regasit.local", "password": "parola-coleg"})["token"].(string)
+		if st, _, raw := c.do("DELETE", "/me", hc, nil); st != 204 {
+			t.Fatal(st, string(raw))
+		}
+		if st, _, _ := c.do("GET", "/me", hc, nil); st != 401 {
+			t.Fatal("deleted user still authenticated")
+		}
+		if num(c.must("GET", "/catalog/works", h, nil)["total"]) != 40 {
+			t.Fatal("account data lost")
+		}
+		// a manager (last admin) takes the account and its authors with it
+		hm := c.login("manager@regasit.local")
+		aid := items(c.must("GET", "/roster", hm, nil))[0]["id"]
+		if st, _, _ := c.do("DELETE", "/me", hm, nil); st != 204 {
+			t.Fatal("manager delete")
+		}
+		if st, _, _ := c.do("POST", "/auth/login", "", map[string]any{"email": "manager@regasit.local", "password": SeedPassword()}); st != 401 {
+			t.Fatal("manager login after delete")
+		}
+		var n int
+		_ = c.app.DB.QueryRow("SELECT count(*) FROM accounts WHERE id=?", aid).Scan(&n)
+		if n != 0 {
+			t.Fatal("roster author not deleted")
+		}
+		_ = c.app.DB.QueryRow("SELECT count(*) FROM works WHERE account_id=?", aid).Scan(&n)
+		if n != 0 {
+			t.Fatal("roster works not deleted")
+		}
+		// last admin of the publisher: everything goes; other chains still verify
+		if st, _, _ := c.do("DELETE", "/me", h, nil); st != 204 {
+			t.Fatal("publisher delete")
+		}
+		for _, tbl := range []string{"works", "sources", "lines", "groups_", "decision_events", "claims", "confirmations", "runs"} {
+			_ = c.app.DB.QueryRow("SELECT count(*) FROM " + tbl).Scan(&n)
+			if n != 0 {
+				t.Fatalf("%s has %d rows left", tbl, n)
+			}
+		}
+		v := c.must("GET", "/admin/audit/verify", c.login("admin@regasit.local"), nil)
+		if v["ok"] != true {
+			t.Fatal(v)
 		}
 	})
 
