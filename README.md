@@ -4,6 +4,7 @@ Regăsit — Nimbus Nova @ HACKSTAGE
 
 Starting over from a researched plan. Nothing is implemented yet.
 
+- [docs/SPLIT.md](docs/SPLIT.md) — who builds what (frontend: Ciprian, backend: Kawase) and the API contract. Read this first.
 - [PLAN.md](PLAN.md) — the full implementation plan (product, data, matching pipeline, validator, API, UI, milestones, risks, demo script).
 - [docs/research/](docs/research/) — the five sets of research notes behind the plan, with sources and verification labels.
 - [research/prototypes/](research/prototypes/) — throwaway scripts from the research (UCMR-ADA PDF table reconstruction, check-digit verification). Not production code.
