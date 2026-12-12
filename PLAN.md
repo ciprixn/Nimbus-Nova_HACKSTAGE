@@ -2,6 +2,8 @@
 
 Regăsit can be built, and demoed honestly, in 24 hours, because its first data source is public and its hardest technical problem is already solved on paper. UCMR-ADA publishes about **1,400 "Neidentificate YYYY-NNN" lists** as text-based PDFs rendered by wkhtmltopdf from an HTML table, always with the **same 14 columns**. These lists **contain no money amounts** and **no diacritics**, and their naive text extraction scrambles rows. A lattice parser that rebuilds the table from the drawn cell borders recovers every row ([UCMR-ADA index](https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/); [sample 2026-004](https://ucmr-ada.ro/neidentificate/download.php?cod=2026-004)). The matching engine is a transparent, Fellegi-Sunter-style scorer: per-field evidence levels add up to a log-odds score. Hard gates sit on top of it, so performer-only and alternative-title-only matches can never pass, and a calibrated probability routes every candidate to a human reviewer. An optional Claude "select" judge, restricted by schema and by verified quotes, only advises. Nothing is ever filed automatically. Claims stay paper-heavy: a hand-signed identification declaration generated inside the member platform, a work declaration signed by every rightholder with percentage shares, a score extract, and audio. They must be filed within **3 years of each annual notice**; the window for 2025 sums opened on **17 March 2026** ([UCMR-ADA 2025 notice](https://ucmr-ada.ro/wp-content/uploads/2026/03/notificare-publica-nerevendicate-an-2025.pdf)). Regăsit therefore *prepares* claim packs and collects songwriter pre-confirmations by QR link. A human signs and files. Engine 2, the pre-release validator, rests on deterministic check-digit algorithms (ISWC, IPI base, IPI name number, ISNI, GTIN) that were re-run against published identifiers during this research, plus the MLC's split-sum tolerances. The market is real but niche. The closest competitor, Claimy, charges **10% plus €200/month** and lists no Romanian or SE-European society ([Claimy](https://www.claimy.co/)). No Romanian unidentified-sum figure exists in any source found, so every revenue number in the pitch must be labelled as an estimate or left out.
 
+> **Implementation update (2026-12-12).** The build diverged from this plan in three places; `docs/SPLIT.md` is the source of truth where they differ. (1) The front end is a Next.js app in `web/`; the backend serves JSON only. (2) The API server is written in **Go** (`server/`, net/http + SQLite via modernc.org/sqlite, one static binary). (3) The engine — PDF parser, normalisation, matching, validator — stays in **Python** (`regasit/`) and the Go server calls it through `python -m regasit.bridge` (JSON over stdin/stdout). Claim packs are a hand-built DOCX + CSV in a ZIP; author links are HMAC-signed single-use nonces with an SVG QR code.
+
 ---
 
 ## How to read this plan: six labels, used everywhere
@@ -441,7 +443,7 @@ The author link exists because a claim needs every rightholder's handwritten sig
 
 ## API, Romanian screens, stack and repo, sized for six Python and C++ students
 
-### API endpoints (FastAPI, JSON, session auth; all under `/api/v1` except the public author page)
+### API endpoints (implemented in Go, `server/`; JSON, bearer-token auth; all under `/api/v1`; exact contract in `docs/SPLIT.md`)
 
 | Method & path | Purpose |
 |---|---|
@@ -488,19 +490,19 @@ Status chips everywhere use **CONFIRMAT / RAPORTAT / ESTIMARE / IPOTEZĂ / NEVER
 
 | Concern | MVP (24 h) | Product (v1+) | Label |
 |---|---|---|---|
-| Language | Python 3.12 | same | version choice HYPOTHESIS |
-| Web/API | FastAPI + Jinja2 + HTMX | same, or Django if batteries-included auth/admin wins | UNVERIFIED versions |
-| App DB | SQLite (WAL) via SQLAlchemy 2.x | PostgreSQL + Alembic + Row-Level Security | UNVERIFIED versions |
+| Language | Go (API server) + Python 3.12 (engine) | same | as built |
+| Web/API | Go net/http JSON API (`server/`) + Next.js front end (`web/`) | same | as built |
+| App DB | SQLite (WAL) via modernc.org/sqlite (pure Go) | PostgreSQL + Row-Level Security | as built |
 | Bulk/analytics | pandas or DuckDB in-process | DuckDB + Parquet workers | UNVERIFIED versions |
 | PDF parsing | pdfplumber 0.11.11 (lattice) + ported prototype | same; Camelot lattice as fallback | CONFIRMED version |
 | Fuzzy matching | rapidfuzz 3.14.7 | + sparse_dot_topn, scikit-learn TF-IDF, Splink 5.0.0 | CONFIRMED versions |
 | Text repair | ftfy 6.3.1 | + charset-normalizer | CONFIRMED (ftfy) |
 | Calibration | scikit-learn | same | UNVERIFIED version |
 | LLM | `anthropic` SDK, `claude-haiku-5-5` → `claude-sonnet-5-5` | same, ZDR or EU regional endpoint | CONFIRMED model IDs |
-| Jobs | background thread + `jobs` table | Postgres `SKIP LOCKED` queue or RQ/Arq | UNVERIFIED |
-| Documents | docxtpl, WeasyPrint | same | UNVERIFIED licences |
-| Links/QR | itsdangerous, segno | same | UNVERIFIED |
-| Tests | pytest | + CI on GitHub Actions | — |
+| Jobs | goroutines (2 slots) calling `regasit.bridge` | Postgres `SKIP LOCKED` queue | as built |
+| Documents | hand-built DOCX (WordprocessingML) + CSV in a ZIP | + PDF | as built |
+| Links/QR | HMAC-SHA256 signed nonce, rsc.io/qr → SVG | same | as built |
+| Tests | pytest (engine) + `go test` (API end-to-end) | + CI on GitHub Actions | — |
 
 The team's C++ strength is not needed on the critical path: rapidfuzz is already C++ under the hood. A C++ member is most valuable porting the **geometry parser** if pdfplumber proves too slow on a full ~1,400-file crawl (pdfminer-based extraction is one to two orders of magnitude slower than MuPDF per the vendor benchmark, CONFIRMED [PyMuPDF about](https://pymupdf.readthedocs.io/en/latest/about.html)), via pybind11, after the hackathon.
 

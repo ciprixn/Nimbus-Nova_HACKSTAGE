@@ -7,3 +7,5 @@ node_modules/
 *.db
 data/raw/
 var/
+server/regasit
+/regasit-server
