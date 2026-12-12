@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand } from "./ui";
 
-/** Team contact shown on the legal pages. Set NEXT_PUBLIC_CONTACT_EMAIL at build time. */
-export const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
+/** Team contact shown on the legal pages. NEXT_PUBLIC_CONTACT_EMAIL overrides it at build time. */
+export const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "industries@astralisclient.com";
 export const LEGAL_VERSION = "12 decembrie 2026";
 
 export function Contact() {

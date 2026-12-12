@@ -205,8 +205,31 @@ em { font-style: normal; }
 .word > span { display: inline-block; animation: word-up 620ms var(--ease-out) both; }
 @keyframes word-up { from { transform: translateY(112%); } to { transform: none; } }
 /* The key word sits on a block of colour that wipes in after the words land. */
-.hl { display: inline-block; padding: 0 0.16em 0.04em; border-radius: 0.14em; background: var(--p1); color: var(--on-p1); transform: rotate(-1.5deg); animation: hl-in 520ms var(--ease-in-out) 760ms both; }
+.hl { display: inline-block; white-space: nowrap; padding: 0 0.16em 0.04em; border-radius: 0.14em; background: var(--p1); color: var(--on-p1); transform: rotate(-1.5deg); animation: hl-in 520ms var(--ease-in-out) 1450ms both; }
 @keyframes hl-in { from { clip-path: inset(0 100% 0 0 round 0.14em); } to { clip-path: inset(0 0 0 0 round 0.14em); } }
+
+/* Intro: three sheets of colour lift off the page, one after another. Pure CSS, so the page is never stuck behind them. */
+.curtain { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.curtain > i { position: absolute; inset: 0; display: grid; place-items: center; animation: curtain-up 780ms var(--ease-in-out) both; }
+.curtain > i:nth-child(1) { background: var(--p3); animation-delay: 470ms; }
+.curtain > i:nth-child(2) { background: var(--p1); animation-delay: 360ms; }
+.curtain > i:nth-child(3) { background: var(--pal-dark); color: var(--pal-light); animation-delay: 250ms; font: 600 clamp(2.5rem, 9vw, 6rem)/1 var(--ff-display); letter-spacing: -0.03em; font-style: normal; }
+@keyframes curtain-up { to { transform: translateY(-101%); } }
+
+/* Sound waves canvas: fades in from the top so it never fights the text above it. */
+.waves { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 38%); mask-image: linear-gradient(to bottom, transparent, #000 38%); }
+
+/* Equalizer bars behind the figures. */
+.eq { position: absolute; inset: auto 0 0 0; height: 78%; display: flex; align-items: flex-end; gap: 0.5%; opacity: 0.15; pointer-events: none; }
+.eq > i { flex: 1; height: var(--h); background: var(--fg); border-radius: 5px 5px 0 0; transform-origin: bottom; animation: eq var(--t) ease-in-out var(--dl) infinite alternate; }
+@keyframes eq { from { transform: scaleY(0.14); } to { transform: scaleY(1); } }
+@media (max-width: 767px) { .eq > i:nth-child(2n) { display: none; } }
+
+/* Pointer follower, desktop only (shown by script). */
+.cursor-dot { position: fixed; left: 0; top: 0; z-index: 70; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #fff; mix-blend-mode: difference; pointer-events: none; opacity: 0; will-change: transform; }
+
+/* Film grain over the landing page. */
+.grain::after { content: ""; position: fixed; inset: 0; z-index: 55; pointer-events: none; opacity: 0.07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 /* Poster band: two rows of big type running in opposite directions (GSAP moves the tracks). */
 .marquee { overflow: hidden; white-space: nowrap; }
@@ -215,6 +238,7 @@ em { font-style: normal; }
 
 /* The record: spins on its own, and a little more as you scroll. */
 .vinyl { pointer-events: none; aspect-ratio: 1; }
+.vinyl [data-vinyl] { touch-action: pan-y; }
 .vinyl-spin { animation: spin 18s linear infinite; transform-origin: 50% 50%; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -238,6 +262,9 @@ em { font-style: normal; }
   .word > span { animation: none; }
   .hl { animation: none; }
   .vinyl-spin { animation: none; }
+  .curtain, .cursor-dot { display: none; }
+  .eq > i { animation: none; }
+  .enter, .word > span { animation-delay: 0ms !important; }
   .scroll-progress { display: none; }
   .reveal { transform: none; transition: opacity 200ms ease; }
   .btn:active { transform: none; }

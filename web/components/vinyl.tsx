@@ -1,11 +1,13 @@
 import { useId } from "react";
 
-/** Decorative record. The label text is the product's own promise, nothing else. */
+/** Decorative record. The label text is the product's own promise, nothing else.
+ *  Three layers: the outer one turns with the scroll, the middle one can be spun by hand, the SVG spins on its own. */
 export function Vinyl({ className = "" }: { className?: string }) {
   const ring = useId();
   return (
     <div aria-hidden className={`vinyl ${className}`}>
-      <div data-vinyl className="h-full w-full">
+      <div data-vinyl-scroll className="h-full w-full">
+        <div data-vinyl className="h-full w-full rounded-full">
         <svg viewBox="0 0 200 200" className="vinyl-spin h-full w-full">
           <circle cx="100" cy="100" r="99" fill="var(--vinyl)" stroke="var(--vinyl-groove)" strokeWidth="0.8" />
           {[92, 87, 82, 77, 72, 67, 62, 57, 52, 47].map((r) => (
@@ -23,6 +25,7 @@ export function Vinyl({ className = "" }: { className?: string }) {
           <circle cx="100" cy="100" r="15" fill="var(--p3)" />
           <circle cx="100" cy="100" r="3.2" fill="var(--vinyl)" />
         </svg>
+        </div>
       </div>
     </div>
   );

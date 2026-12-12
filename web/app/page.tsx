@@ -8,6 +8,7 @@ import ScrollReveal from "@/components/reactbits/ScrollReveal";
 import SplitText from "@/components/reactbits/SplitText";
 import { MotionHint, MotionToggle, PaletteToggle, ThemeToggle } from "@/components/theme-toggle";
 import { Vinyl } from "@/components/vinyl";
+import { Waves } from "@/components/fx/waves";
 import { LedgerDemo } from "@/components/ledger-demo";
 
 const STEPS = [
@@ -65,6 +66,9 @@ function Marquee({ dir, outline = false }: { dir: 1 | -1; outline?: boolean }) {
   );
 }
 
+/* Equalizer bars: height %, duration ms, start offset ms. Fixed values so server and browser render the same. */
+const EQ: [number, number, number][] = Array.from({ length: 56 }, (_, i) => [34 + ((i * 37) % 67), 520 + ((i * 131) % 780), (i * 97) % 900]);
+
 const STEP_TONE = ["deep border border-zinc-200", "blk blk-2", "blk blk-1", "blk blk-3"];
 const WHO_TONE = ["bg-pop1", "bg-pop2", "bg-pop3"];
 
@@ -118,7 +122,9 @@ function ReviewFigure() {
 
 export default function Landing() {
   return (
-    <div className="overflow-x-clip">
+    <div className="grain overflow-x-clip">
+      <div aria-hidden className="curtain"><i /><i /><i>Regăsit</i></div>
+      <div aria-hidden data-cursor className="cursor-dot" />
       <a href="#continut" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-on-primary">Sari la conținut</a>
       <LandingMotion />
       <div aria-hidden className="scroll-progress" />
@@ -141,42 +147,44 @@ export default function Landing() {
 
       <main id="continut">
         <div className="deep relative overflow-hidden">
-          <section className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 md:pb-28 md:pt-24 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+          <Waves className="absolute inset-x-0 bottom-0 h-[58%] w-full" />
+          <section className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-44 pt-14 md:pb-60 md:pt-24 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
             <div>
-              <p className="enter inline-flex items-center gap-2 rounded-full border border-zinc-300 px-3 py-1 text-sm text-zinc-700">
+              <p className="enter inline-flex items-center gap-2 rounded-full border border-zinc-300 px-3 py-1 text-sm text-zinc-700" style={{ animationDelay: "700ms" }}>
                 <span aria-hidden className="h-2 w-2 rounded-full bg-pop3" />Pentru edituri, autori și manageri
               </p>
               <h1 className="font-display mt-7 text-[2.25rem] font-bold leading-[1.14] text-zinc-900 sm:text-6xl lg:text-[4rem]">
                 {["Muzica", "ta", "e", "pe", "o", "listă", "de"].map((w, i) => (
-                  <Fragment key={w + i}><span className="word"><span style={{ animationDelay: `${60 + i * 45}ms` }}>{w}</span></span>{" "}</Fragment>
+                  <Fragment key={w + i}><span className="word"><span style={{ animationDelay: `${760 + i * 45}ms` }}>{w}</span></span>{" "}</Fragment>
                 ))}
-                <span className="word"><span style={{ animationDelay: "375ms" }}><span className="hl">neidentificate</span>?</span></span>
+                <span className="word"><span style={{ animationDelay: "1075ms" }}><span data-scramble className="hl">neidentificate</span>?</span></span>
               </h1>
-              <p className="enter mt-8 max-w-xl text-lg leading-relaxed text-zinc-700" style={{ animationDelay: "420ms" }}>
+              <p className="enter mt-8 max-w-xl text-lg leading-relaxed text-zinc-700" style={{ animationDelay: "1120ms" }}>
                 UCMR-ADA publică liste cu piese folosite pentru care nu a putut stabili cui să plătească. Regăsit le compară cu
                 catalogul tău și îți arată, cu dovezi, unde apar operele tale.
               </p>
-              <div className="enter mt-9 flex flex-wrap gap-3" style={{ animationDelay: "480ms" }}>
-                <Link href="/inregistrare" className={`${btnPrimary} min-h-12 px-6 text-base`}>Verifică-ți catalogul</Link>
-                <Link href="/login" className={`${btnGhost} min-h-12 px-6 text-base`}>Am deja cont</Link>
+              <div className="enter mt-9 flex flex-wrap gap-3" style={{ animationDelay: "1180ms" }}>
+                <span data-magnetic className="inline-block"><Link href="/inregistrare" className={`${btnPrimary} min-h-12 px-6 text-base`}>Verifică-ți catalogul</Link></span>
+                <span data-magnetic className="inline-block"><Link href="/login" className={`${btnGhost} min-h-12 bg-bg px-6 text-base`}>Am deja cont</Link></span>
               </div>
               <MotionHint />
             </div>
-            <div className="enter relative" style={{ animationDelay: "540ms" }}>
+            <div className="enter relative" style={{ animationDelay: "1240ms" }}>
               <Vinyl className="absolute -right-24 -top-24 w-72 md:-right-40 md:-top-32 md:w-[27rem]" />
-              <div data-parallax className="relative"><LedgerDemo /></div>
+              <div data-parallax className="relative"><div data-tilt><LedgerDemo /></div></div>
               <p className="relative mt-3 text-sm text-zinc-500">Exemplu ilustrativ. Titlurile și numele din animație sunt inventate.</p>
             </div>
           </section>
         </div>
 
-        <div aria-hidden className="blk blk-1 py-5 md:py-7">
+        <div aria-hidden className="blk blk-1 relative z-10 -my-8 -rotate-2 scale-x-110 py-5 md:-my-12 md:py-7">
           <Marquee dir={1} />
           <Marquee dir={-1} outline />
         </div>
 
-        <section aria-label="Rezultate măsurate" className="blk blk-2">
-          <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-y-10 px-5 py-14 md:grid-cols-4 md:py-20">
+        <section aria-label="Rezultate măsurate" className="blk blk-2 relative overflow-hidden">
+          <div aria-hidden className="eq">{EQ.map(([hgt, dur, dl], i) => <i key={i} style={{ "--h": `${hgt}%`, "--t": `${dur}ms`, "--dl": `-${dl}ms` } as CSSProperties} />)}</div>
+          <dl className="relative mx-auto grid max-w-6xl grid-cols-2 gap-y-10 px-5 pb-14 pt-24 md:grid-cols-4 md:pb-20 md:pt-36">
             {STATS.map(([n, l]) => (
               <div key={l}>
                 <dd className="font-display text-6xl font-bold leading-none text-zinc-900 md:text-7xl"><CountUp value={n} /></dd>
@@ -184,7 +192,7 @@ export default function Landing() {
               </div>
             ))}
           </dl>
-          <p className="mx-auto max-w-6xl px-5 pb-8 text-sm text-zinc-800">Măsurat în testele noastre pe trei liste publice UCMR-ADA, comparate celulă cu celulă cu o extragere independentă.</p>
+          <p className="relative mx-auto max-w-6xl px-5 pb-8 text-sm text-zinc-800">Măsurat în testele noastre pe trei liste publice UCMR-ADA, comparate celulă cu celulă cu o extragere independentă.</p>
         </section>
 
         <section aria-label="Pe scurt" className="mx-auto max-w-6xl px-5 py-24 md:py-36">
@@ -214,7 +222,7 @@ export default function Landing() {
         <section id="verificare" className="mx-auto max-w-6xl scroll-mt-20 border-t border-zinc-200 px-5 py-24 md:py-32">
           <Heading n={2} title={<>Fiecare sugestie vine <em>cu dovada ei.</em></>} />
           <div className="mt-12 grid gap-10 md:mt-16 lg:grid-cols-[1.5fr_1fr] lg:items-start">
-            <Reveal><ReviewFigure /></Reveal>
+            <Reveal><div data-tilt><ReviewFigure /></div></Reveal>
             <Reveal delay={80}>
               <ul className="space-y-7">
                 {[
@@ -270,17 +278,20 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="blk blk-3 relative overflow-hidden">
+        <div className="deep">
+        <section data-iris className="blk blk-3 relative overflow-hidden">
           <Vinyl className="absolute -bottom-40 -right-36 w-80 md:-bottom-56 md:-right-28 md:w-[34rem]" />
+          <p data-grab-hint className="absolute bottom-8 right-[27rem] hidden text-sm font-semibold text-zinc-900">Poți învârti discul cu mouse-ul</p>
           <div className="relative mx-auto max-w-6xl px-5 py-24 md:py-36">
             <h2 data-split className="font-display max-w-3xl text-4xl font-bold leading-[1.08] text-zinc-900 md:text-7xl">Vezi dacă operele tale sunt pe listă.</h2>
             <p className="mt-6 max-w-xl text-lg text-zinc-800">Încarci catalogul și o listă, iar în câteva minute ai prima coadă de verificat.</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/inregistrare" className={`${btnPrimary} min-h-12 px-6 text-base`}>Creează cont</Link>
-              <Link href="/login" className={`${btnGhost} min-h-12 border-zinc-900 px-6 text-base`}>Intră în cont</Link>
+              <span data-magnetic className="inline-block"><Link href="/inregistrare" className={`${btnPrimary} min-h-12 px-6 text-base`}>Creează cont</Link></span>
+              <span data-magnetic className="inline-block"><Link href="/login" className={`${btnGhost} min-h-12 border-zinc-900 px-6 text-base`}>Intră în cont</Link></span>
             </div>
           </div>
         </section>
+        </div>
       </main>
 
       <footer className="border-t border-zinc-200">
