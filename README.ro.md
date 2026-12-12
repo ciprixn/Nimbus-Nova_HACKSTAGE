@@ -14,6 +14,8 @@
 
 Un proiect [Nimbus Nova](https://nimbusnova.cc/#projects) pentru **HACKSTAGE 2026**, cu interfață în limba română.
 
+Urmărește echipa Nimbus Nova pe [Instagram @nimbusnova5](https://www.instagram.com/nimbusnova5/) și [TikTok @nimbusnova0](https://www.tiktok.com/@nimbusnova0).
+
 ## Trailer
 
 Într-un minut, vezi cum găsești piesa „Stai Treaz” în listele a două festivaluri și cum pregătești cererea de revendicare.

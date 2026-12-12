@@ -14,6 +14,8 @@
 
 Built by [Nimbus Nova](https://nimbusnova.cc/#projects) for **HACKSTAGE 2026**. The interface is in Romanian.
 
+Follow Nimbus Nova on [Instagram @nimbusnova5](https://www.instagram.com/nimbusnova5/) and [TikTok @nimbusnova0](https://www.tiktok.com/@nimbusnova0).
+
 ## Demo trailer
 
 Follow “Stai Treaz” from two festival lists to a draft claim in **1:02**.
