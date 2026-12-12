@@ -8,3 +8,14 @@ Starting over from a researched plan. Nothing is implemented yet.
 - [docs/research/](docs/research/) — the five sets of research notes behind the plan, with sources and verification labels.
 - [research/prototypes/](research/prototypes/) — throwaway scripts from the research (UCMR-ADA PDF table reconstruction, check-digit verification). Not production code.
 - [data/samples/](data/samples/) — real public files used as parser test fixtures: three UCMR-ADA "Neidentificate" PDFs with their reconstructed CSVs, one CREDIDAM XLSX, two UCMR-ADA notices.
+
+## Parser UCMR-ADA
+
+```
+python -m venv .venv
+.venv/Scripts/python -m pip install -e .[dev]
+.venv/Scripts/python -m regasit.ingest.ucmr_pdf data/samples/ucmr-ada/2026-004.pdf --csv out.csv
+.venv/Scripts/python -m pytest -q
+```
+
+The parser rebuilds the table from the drawn cell borders (see `regasit/ingest/ucmr_pdf.py`). A file must pass its validation checks before it is imported.
