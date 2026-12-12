@@ -17,9 +17,14 @@ git reset -q --hard "$NEW"
 echo "deploying $NEW"
 
 # engine (Python)
-[[ -x $APP/venv/bin/python ]] || python3 -m venv "$APP/venv"
-"$APP/venv/bin/pip" install -q --upgrade pip
-"$APP/venv/bin/pip" install -q -e "$SRC"
+# uv (static binary in $APP/bin) needs neither python3-venv nor pip
+UV=$APP/bin/uv
+if [[ ! -x $UV ]]; then
+  curl -fsSL https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-unknown-linux-gnu.tar.gz \
+    | tar xz -C /tmp && install -m 755 /tmp/uv-x86_64-unknown-linux-gnu/uv "$UV"
+fi
+[[ -x $APP/venv/bin/python ]] || "$UV" venv -q -p python3 "$APP/venv"
+"$UV" pip install -q -p "$APP/venv/bin/python" -e "$SRC"
 
 # API (Go); GOTOOLCHAIN=auto fetches the version go.mod asks for
 export PATH=/opt/go1.25/bin:$PATH GOTOOLCHAIN=auto GOFLAGS=-mod=mod GOPATH=/root/go
