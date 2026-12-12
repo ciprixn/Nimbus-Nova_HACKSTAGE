@@ -22,7 +22,7 @@ export const GATE: Record<string, string> = {
   G2: "Se potrivește doar titlul alternativ",
   G3: "Linia din listă nu are titlu",
   G4: "Autorul din listă poate fi doar interpretul copiat",
-  G5: "Titlu scurt, fără dovadă de autor",
+  G5: "Titlu scurt sau frecvent, fără dovadă de autor",
 };
 
 export const FLAG: Record<string, string> = {
