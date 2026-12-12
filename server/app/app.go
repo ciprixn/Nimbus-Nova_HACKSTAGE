@@ -260,6 +260,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			if o == origin || o == "*" {
 				w.Header().Set("Access-Control-Allow-Origin", origin)
 				w.Header().Set("Access-Control-Allow-Credentials", "true")
+				w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition")
 				w.Header().Set("Vary", "Origin")
 				break
 			}
@@ -286,6 +287,8 @@ func (a *App) routes() {
 	r("POST /auth/register", a.register)
 	r("POST /auth/login", a.login)
 	r("GET /me", a.me)
+	r("DELETE /me", a.deleteMe)
+	r("GET /me/export", a.exportMe)
 	r("GET /roster", a.roster)
 	r("POST /roster", a.rosterAdd)
 
