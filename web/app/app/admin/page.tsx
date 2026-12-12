@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { post, send, type AdminUser, type AuditEvent, type Page, type Run, type Settings, type Source } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 import { ACTION, ROLE, SOURCE_STATUS, t } from "@/lib/ro";
-import { btnGhost, btnPrimary, Card, Chip, ErrorBox, input, PageTitle } from "@/components/ui";
+import { btnPrimary, Card, Chip, ErrorBox, input, PageTitle } from "@/components/ui";
 import { useMe } from "../layout";
 
 const TABS = ["Utilizatori", "Liste", "Rulări", "Jurnal", "Setări"] as const;
@@ -28,7 +29,7 @@ function Users({ onError }: { onError: (m: string) => void }) {
                 <td className="text-zinc-600">{u.email}</td>
                 <td className="text-zinc-600">{u.account}</td>
                 <td>
-                  <select className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm" value={u.role}
+                  <select aria-label={`Rolul lui ${u.name}`} className="rounded-md border border-zinc-300 bg-zinc-50 px-2 py-1 text-sm text-zinc-900" value={u.role}
                     onChange={(e) => act(() => send("PATCH", `/admin/users/${u.id}`, { role: e.target.value }))}>
                     {Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
@@ -46,11 +47,11 @@ function Users({ onError }: { onError: (m: string) => void }) {
       </Card>
       <Card className="mt-4 p-4">
         <h3 className="mb-3 text-sm font-semibold text-zinc-800">Adaugă un coleg</h3>
-        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); act(async () => { await post("/admin/users", f); setF({ name: "", email: "", password: "", role: "reviewer" }); }); }}>
-          <input className={`${input} max-w-[12rem]`} placeholder="Nume" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-          <input className={`${input} max-w-[14rem]`} placeholder="E-mail" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-          <input className={`${input} max-w-[12rem]`} placeholder="Parolă inițială" type="password" minLength={8} required autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
-          <select className={`${input} w-auto`} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
+        <form className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_1.3fr_1fr_auto_auto]" onSubmit={(e) => { e.preventDefault(); act(async () => { await post("/admin/users", f); setF({ name: "", email: "", password: "", role: "reviewer" }); }); }}>
+          <input className={input} name="name" aria-label="Nume" autoComplete="off" placeholder="Nume…" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+          <input className={input} name="email" aria-label="E-mail" autoComplete="off" spellCheck={false} placeholder="E-mail…" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+          <input className={input} name="new-password" aria-label="Parolă inițială" placeholder="Parolă inițială…" type="password" minLength={8} required autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+          <select name="role" aria-label="Rol" className={input} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
             {Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
           <button className={btnPrimary}>Adaugă</button>
@@ -160,7 +161,7 @@ function SettingsTab({ onError }: { onError: (m: string) => void }) {
         <input className={`${input} mt-1`} type="number" step="0.5" placeholder={String(data.review_min)} value={review} onChange={(e) => setReview(e.target.value)} />
       </label>
       <label className="flex items-center gap-3 text-zinc-800">
-        <input type="checkbox" className="h-4 w-4 accent-emerald-600" checked={data.llm_enabled} onChange={(e) => save({ llm_enabled: e.target.checked })} />
+        <input type="checkbox" className="h-4 w-4 accent-[#ff4f2b]" checked={data.llm_enabled} onChange={(e) => save({ llm_enabled: e.target.checked })} />
         Folosește un model AI pentru explicații (trimite date către un serviciu extern)
       </label>
       <div className="flex items-center gap-3">
@@ -171,18 +172,21 @@ function SettingsTab({ onError }: { onError: (m: string) => void }) {
   );
 }
 
-export default function AdminPage() {
+function Admin() {
   const me = useMe();
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Utilizatori");
+  const router = useRouter();
+  const sp = useSearchParams();
+  const tab = TABS.find((x) => x === sp.get("tab")) ?? "Utilizatori";
+  const setTab = (x: (typeof TABS)[number]) => router.replace(`/app/admin?tab=${encodeURIComponent(x)}`, { scroll: false });
   const [err, setErr] = useState<string | null>(null);
   if (me && me.user.role !== "admin" && !me.user.is_superuser) return <ErrorBox>Doar administratorii pot vedea această pagină.</ErrorBox>;
   return (
     <>
       <PageTitle title="Administrare" sub="Utilizatori, liste încărcate, rulări, jurnalul deciziilor și praguri." />
-      <div className="mb-4 flex gap-1 overflow-x-auto border-b border-zinc-200">
+      <div role="tablist" aria-label="Secțiuni" className="mb-4 flex gap-1 overflow-x-auto border-b border-zinc-200">
         {TABS.map((x) => (
-          <button key={x} onClick={() => { setTab(x); setErr(null); }}
-            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${tab === x ? "border-emerald-600 text-emerald-700" : "border-transparent text-zinc-500 hover:text-zinc-800"}`}>
+          <button type="button" role="tab" aria-selected={tab === x} key={x} onClick={() => { setTab(x); setErr(null); }}
+            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${tab === x ? "border-accent text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-800"}`}>
             {x}
           </button>
         ))}
@@ -194,5 +198,13 @@ export default function AdminPage() {
       {tab === "Jurnal" && <Audit />}
       {tab === "Setări" && <SettingsTab onError={setErr} />}
     </>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <Suspense fallback={null}>
+      <Admin />
+    </Suspense>
   );
 }

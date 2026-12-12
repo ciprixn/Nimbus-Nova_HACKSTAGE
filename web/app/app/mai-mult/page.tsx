@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { LegalLinks } from "@/components/legal";
 import { Card, PageTitle } from "@/components/ui";
 import { extraNav, useMe } from "../layout";
 
@@ -9,7 +10,7 @@ export default function MorePage() {
   return (
     <>
       <PageTitle title="Mai mult" />
-      <div className="space-y-2">
+      <div className="stagger space-y-2">
         {extraNav(me).map((n) => (
           <Link key={n.href} href={n.href}>
             <Card className="mb-2 flex items-center justify-between p-4 font-medium text-zinc-900">
@@ -20,6 +21,7 @@ export default function MorePage() {
         ))}
       </div>
       <p className="mt-6 text-sm text-zinc-500">{me.user.name} · {me.user.email}</p>
+      <p className="mt-3 text-sm text-zinc-500"><LegalLinks /></p>
     </>
   );
 }

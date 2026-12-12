@@ -54,7 +54,7 @@ export default function CatalogPage() {
       <input className={`${input} mb-4 max-w-sm`} placeholder="Caută după titlu…" value={q} onChange={(e) => setQ(e.target.value)} />
       {data && data.items.length === 0 && <Empty>Nicio operă în catalog.</Empty>}
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="stagger grid gap-3 md:grid-cols-2">
         {data?.items.map((w) => (
           <Card key={w.id} className="p-4">
             <div className="flex items-start justify-between gap-2">

@@ -1,28 +1,46 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 
-export function useApi<T>(path: string | null) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(Boolean(path));
+type State<T> = { path: string | null; data: T | null; error: string | null };
 
-  const reload = useCallback(async () => {
-    if (!path) return;
-    setLoading(true);
-    try {
-      setData(await api<T>(path));
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Eroare");
-    } finally {
-      setLoading(false);
-    }
-  }, [path]);
+/**
+ * Loads `path` and reloads on demand. The result is tied to the path it was
+ * fetched for, so after the path changes the previous screen's data is never
+ * returned for the new one (the review screen acts on it with single keys).
+ */
+export function useApi<T>(path: string | null) {
+  const [state, setState] = useState<State<T>>({ path: null, data: null, error: null });
+  const current = useRef(path);
+
+  const load = useCallback(
+    (p: string) =>
+      api<T>(p).then(
+        (data) => {
+          if (current.current === p) setState({ path: p, data, error: null });
+        },
+        (e: unknown) => {
+          const error = e instanceof Error ? e.message : "Eroare";
+          if (current.current === p) setState((s) => ({ path: p, data: s.path === p ? s.data : null, error }));
+        },
+      ),
+    [],
+  );
 
   useEffect(() => {
-    reload();
-  }, [reload]);
+    current.current = path;
+    if (path) void load(path);
+  }, [path, load]);
 
-  return { data, error, loading, reload };
+  const reload = useCallback(async () => {
+    if (path) await load(path);
+  }, [path, load]);
+
+  const fresh = state.path === path;
+  return {
+    data: fresh ? state.data : null,
+    error: fresh ? state.error : null,
+    loading: Boolean(path) && !fresh,
+    reload,
+  };
 }

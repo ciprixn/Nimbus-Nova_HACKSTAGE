@@ -29,11 +29,11 @@ export default function ClaimPage() {
 
   return (
     <>
-      <Link href="/app/revendicari" className="text-sm text-zinc-500 hover:text-zinc-800">← Dosare</Link>
+      <Link href="/app/revendicari" className="text-sm text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline">← Dosare</Link>
       <div className="mb-4 mt-2 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{c.work.title}</h1>
-          <p className="text-sm text-zinc-500">Dosar #{c.id} · pregătit de {c.created_by}</p>
+          <h1 className="font-display text-4xl leading-none text-zinc-900 md:text-5xl">{c.work.title}</h1>
+          <p className="mt-2 text-sm text-zinc-500">Dosar #{c.id} · pregătit de {c.created_by}</p>
         </div>
         <button className={btnPrimary} onClick={() => act(() => download(`/claims/${c.id}/download`, `revendicare_${c.id}.zip`))}>
           Descarcă dosarul (ZIP)
@@ -47,7 +47,7 @@ export default function ClaimPage() {
         <Card className="p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-zinc-800">Pași</h2>
-            <select className={`${input} w-auto`} value={c.status}
+            <select aria-label="Starea dosarului" name="status" className={`${input} w-auto`} value={c.status}
               onChange={(e) => act(() => send("PATCH", `/claims/${c.id}/status`, { status: e.target.value }))}>
               {Object.entries(CLAIM_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
@@ -56,7 +56,7 @@ export default function ClaimPage() {
             {c.checklist.map((x, i) => (
               <li key={i}>
                 <label className="flex cursor-pointer items-start gap-3 text-sm">
-                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-emerald-600" checked={x.done}
+                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#ff4f2b]" checked={x.done}
                     onChange={(e) => act(() => send("PATCH", `/claims/${c.id}/checklist`, { index: i, done: e.target.checked }))} />
                   <span className={x.done ? "text-zinc-400 line-through" : "text-zinc-800"}>{x.item}</span>
                 </label>
@@ -98,7 +98,7 @@ export default function ClaimPage() {
           {link && (
             <div className="mt-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3">
               <div className="text-sm font-medium text-zinc-900">Link pentru {link.name}</div>
-              <div className="mx-auto my-3 w-44 [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: link.qr_svg }} />
+              <div role="img" aria-label={`Cod QR cu linkul de confirmare pentru ${link.name}`} className="mx-auto my-4 w-48 rounded-lg bg-[#fff] p-3 [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: link.qr_svg }} />
               <div className="flex gap-2">
                 <input className={input} readOnly value={link.url} onFocus={(e) => e.target.select()} />
                 <button className={btnGhost} onClick={async () => { await navigator.clipboard.writeText(link.url); setCopied(true); }}>

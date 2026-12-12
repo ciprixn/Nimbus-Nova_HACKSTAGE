@@ -2,20 +2,22 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
+import { LegalLinks } from "@/components/legal";
+import { Brand } from "@/components/ui";
 import { api, getAuthor, getToken, setAuthor, setToken, type Me } from "@/lib/api";
 import { ACCOUNT, t } from "@/lib/ro";
 
 type Item = { href: string; label: string; icon: string };
 const I = {
-  home: "M3 12l9-9 9 9M5 10v10h14V10",
-  check: "M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
-  folder: "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z",
-  file: "M7 3h7l5 5v13H7zM14 3v5h5",
-  list: "M4 5h16M4 12h16M4 19h16",
-  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
-  people: "M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0",
-  cog: "M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 00-1.7-1L14.5 3h-4l-.4 3a7 7 0 00-1.7 1l-2.4-1-2 3.4L6 11a7 7 0 000 2l-2 1.6 2 3.4 2.4-1a7 7 0 001.7 1l.4 3h4l.4-3a7 7 0 001.7-1l2.4 1 2-3.4-2-1.6a7 7 0 00.1-1z",
-  more: "M5 12h.01M12 12h.01M19 12h.01",
+  home: "M3 11.5l9-8 9 8M5.5 10v10h13V10",
+  check: "M8.5 12.5l2.5 2.5 4.5-5M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+  folder: "M3 7.5A1.5 1.5 0 014.5 6H9l2 2h8.5A1.5 1.5 0 0121 9.5v8a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 17.5z",
+  file: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",
+  list: "M4 6h16M4 12h16M4 18h10",
+  shield: "M12 3l7.5 3v5.5c0 4.6-3.2 7.9-7.5 9.5-4.3-1.6-7.5-4.9-7.5-9.5V6z",
+  people: "M15.5 9a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0zM5 20a7 7 0 0114 0",
+  cog: "M10.3 3.6h3.4l.5 2.3 1.6.9 2.2-.7 1.7 3-1.7 1.6v1.800l1.700 1.600-1.700 3-2.200-.700-1.600.900-.500 2.300h-3.400l-.500-2.300-1.600-.900-2.200.700-1.700-3 1.700-1.600v-1.800L4.300 9.100l1.700-3 2.200.7 1.600-.9zM12 14.800a2.800 2.800 0 100-5.600 2.800 2.800 0 000 5.600z",
+  more: "M5.5 12h.01M12 12h.01M18.5 12h.01",
 };
 const MAIN: Item[] = [
   { href: "/app", label: "Panou", icon: I.home },
@@ -39,7 +41,7 @@ export const useMe = () => useContext(MeContext);
 
 function Icon({ d }: { d: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       <path d={d} />
     </svg>
   );
@@ -61,7 +63,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     });
   }, [router]);
 
-  if (!me) return <div className="grid min-h-dvh place-items-center text-sm text-zinc-500">Se încarcă…</div>;
+  if (!me) return <div role="status" className="grid min-h-dvh place-items-center text-sm text-zinc-500">Se încarcă…</div>;
 
   const active = (href: string) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href));
   const rest = extraNav(me);
@@ -72,66 +74,69 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     setToken(null);
     router.replace("/login");
   };
+  const moreActive = rest.some((n) => active(n.href)) || pathname.startsWith("/app/mai-mult");
 
   return (
     <MeContext.Provider value={me}>
+      <a href="#continut" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">Sari la conținut</a>
       <div className="min-h-dvh md:pl-60">
-        {/* desktop sidebar */}
-        <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-zinc-200 bg-white md:flex">
-          <Link href="/app" className="flex items-center gap-2 px-5 py-5 text-lg font-semibold tracking-tight">
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-emerald-600 text-sm text-white">R</span>
-            Regăsit
-          </Link>
-          <nav className="flex-1 space-y-1 px-3">
-            {[...MAIN, ...rest].map((n) => (
-              <Link key={n.href} href={n.href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${active(n.href) ? "bg-emerald-50 text-emerald-800" : "text-zinc-600 hover:bg-zinc-100"}`}>
-                <Icon d={n.icon} />
-                {n.label}
-              </Link>
+        <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-zinc-200 md:flex">
+          <Link href="/app" aria-label="Regăsit, panou" className="flex h-16 items-center px-5"><Brand /></Link>
+          <nav aria-label="Principal" className="flex-1 overflow-y-auto px-3 py-2">
+            {[MAIN, rest].map((group, gi) => (
+              <ul key={gi} className={gi ? "mt-4 border-t border-zinc-200 pt-4" : ""}>
+                {group.map((n) => (
+                  <li key={n.href}>
+                    <Link href={n.href} aria-current={active(n.href) ? "page" : undefined}
+                      className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${active(n.href) ? "bg-zinc-100 text-zinc-900" : "text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900"}`}>
+                      {active(n.href) && <span aria-hidden className="absolute inset-y-2 -left-3 w-0.5 bg-accent" />}
+                      <Icon d={n.icon} />
+                      {n.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             ))}
           </nav>
           <div className="border-t border-zinc-200 p-4 text-sm">
-            <div className="font-medium text-zinc-900">{me.account.name}</div>
-            <div className="text-zinc-500">{t(ACCOUNT, me.account.type)} · {me.user.name}</div>
-            <button onClick={logout} className="mt-2 text-zinc-500 underline-offset-2 hover:underline">Ieșire</button>
+            <div className="truncate font-medium text-zinc-900">{me.account.name}</div>
+            <div className="truncate text-zinc-500">{t(ACCOUNT, me.account.type)} · {me.user.name}</div>
+            <button type="button" onClick={logout} className="mt-2 text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline">Ieși din cont</button>
+            <div className="mt-3 text-xs text-zinc-500"><LegalLinks /></div>
           </div>
         </aside>
 
-        {/* mobile top bar */}
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-200 bg-white/90 px-4 py-3 backdrop-blur md:hidden">
-          <Link href="/app" className="flex items-center gap-2 font-semibold">
-            <span className="grid h-6 w-6 place-items-center rounded-md bg-emerald-600 text-xs text-white">R</span>
-            Regăsit
-          </Link>
-          <button onClick={logout} className="text-sm text-zinc-500">Ieșire</button>
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-zinc-200 bg-bg px-4 md:hidden">
+          <Link href="/app" aria-label="Regăsit, panou"><Brand size={22} /></Link>
+          <button type="button" onClick={logout} className="rounded px-2 py-2 text-sm text-zinc-500 hover:text-zinc-900">Ieși</button>
         </header>
 
-        {(me.demo || !me.thresholds_calibrated) && (
-          <div className="flex flex-wrap gap-x-4 gap-y-1 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs font-medium text-amber-900 md:px-8">
-            {me.demo && <span>DATE DEMONSTRATIVE — catalog demo, rezultatele sunt doar ilustrative</span>}
-            {!me.thresholds_calibrated && <span>Praguri necalibrate</span>}
+        {(me.demo || !me.thresholds_calibrated || isManager) && (
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-zinc-200 px-4 py-2 font-mono text-[11px] uppercase tracking-wider md:px-10">
+            {me.demo && <span className="text-amber-700">Date demonstrative · rezultate ilustrative</span>}
+            {!me.thresholds_calibrated && <span className="text-amber-700">Praguri necalibrate</span>}
+            {isManager && (
+              <span className="text-sky-800">
+                {acting ? <>Lucrezi pentru {acting.name}</> : "Niciun autor ales"} · <Link href="/app/artisti" className="underline underline-offset-4">schimbă</Link>
+              </span>
+            )}
           </div>
         )}
 
-        {isManager && (
-          <div className="flex flex-wrap items-center gap-2 border-b border-sky-200 bg-sky-50 px-4 py-2 text-xs font-medium text-sky-900 md:px-8">
-            {acting ? <span>Lucrezi pentru autorul <strong>{acting.name}</strong></span> : <span>Niciun autor ales: vezi contul tău de manager</span>}
-            <Link href="/app/artisti" className="underline underline-offset-2">Schimbă</Link>
-          </div>
-        )}
+        <main id="continut" className="mx-auto max-w-6xl px-4 pb-28 pt-8 md:px-10 md:pb-16 md:pt-10">{children}</main>
 
-        <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 md:px-8 md:pb-10">{children}</main>
-
-        {/* mobile bottom nav */}
-        <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
-          {[...MAIN, { href: "/app/mai-mult", label: "Mai mult", icon: I.more }].map((n) => (
-            <Link key={n.href} href={n.href}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${active(n.href) ? "text-emerald-700" : "text-zinc-500"}`}>
-              <Icon d={n.icon} />
-              {n.label}
-            </Link>
-          ))}
+        <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-zinc-200 bg-bg pb-[env(safe-area-inset-bottom)] md:hidden">
+          {[...MAIN, { href: "/app/mai-mult", label: "Mai mult", icon: I.more }].map((n) => {
+            const on = n.href === "/app/mai-mult" ? moreActive : active(n.href);
+            return (
+              <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined}
+                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium ${on ? "text-zinc-900" : "text-zinc-500"}`}>
+                {on && <span aria-hidden className="absolute inset-x-5 top-0 h-0.5 bg-accent" />}
+                <Icon d={n.icon} />
+                {n.label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </MeContext.Provider>

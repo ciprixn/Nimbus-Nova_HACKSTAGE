@@ -5,18 +5,18 @@ import { Suspense } from "react";
 import type { Page, QueueItem } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 import { BAND, FLAG, KIND, STATUS, t } from "@/lib/ro";
-import { bandTone, Card, Chip, Empty, ErrorBox, PageTitle, statusTone } from "@/components/ui";
+import { bandTone, Chip, Empty, ErrorBox, PageTitle, Pill, Skeleton, statusTone } from "@/components/ui";
 
 const STATUSES = ["pending", "confirmed", "rejected", "unsure"] as const;
 const BANDS = ["STRONG", "REVIEW"] as const;
+const nf = new Intl.NumberFormat("ro-RO", { maximumFractionDigits: 1 });
 
 function Queue() {
   const router = useRouter();
   const sp = useSearchParams();
   const status = sp.get("status") ?? "pending";
   const band = sp.get("band") ?? "";
-  const qs = new URLSearchParams();
-  if (status) qs.set("status", status);
+  const qs = new URLSearchParams({ status });
   if (band) qs.set("band", band);
   const { data, error, loading } = useApi<Page<QueueItem>>(`/review/queue?${qs}`);
 
@@ -24,64 +24,64 @@ function Queue() {
     const next = new URLSearchParams(sp);
     if (value) next.set(key, value);
     else next.delete(key);
-    router.replace(`/app/verificare?${next}`);
+    router.replace(`/app/verificare?${next}`, { scroll: false });
   };
-  const pill = (on: boolean) =>
-    `rounded-full px-3 py-1 text-sm font-medium ${on ? "bg-zinc-900 text-white" : "bg-white text-zinc-600 ring-1 ring-inset ring-zinc-200 hover:bg-zinc-50"}`;
 
   return (
     <>
-      <PageTitle title="Coadă de verificare" sub="Linii din liste care seamănă cu o operă din catalogul tău. Tu decizi pentru fiecare." />
-      <div className="mb-4 flex flex-wrap gap-2">
-        {STATUSES.map((s) => (
-          <button key={s} className={pill(status === s)} onClick={() => set("status", s)}>{t(STATUS, s)}</button>
-        ))}
-        <span className="mx-1 hidden w-px bg-zinc-200 sm:block" />
-        <button className={pill(!band)} onClick={() => set("band", "")}>Toate</button>
-        {BANDS.map((b) => (
-          <button key={b} className={pill(band === b)} onClick={() => set("band", b)}>{t(BAND, b)}</button>
-        ))}
+      <PageTitle title="Verificare" sub="Linii din liste care seamănă cu o operă din catalogul tău. Tu decizi pentru fiecare." />
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <div role="group" aria-label="Stare" className="flex flex-wrap gap-2">
+          {STATUSES.map((s) => <Pill key={s} on={status === s} onClick={() => set("status", s)}>{t(STATUS, s)}</Pill>)}
+        </div>
+        <span aria-hidden className="mx-1 hidden h-5 w-px bg-zinc-300 sm:block" />
+        <div role="group" aria-label="Încredere" className="flex flex-wrap gap-2">
+          <Pill on={!band} onClick={() => set("band", "")}>Toate</Pill>
+          {BANDS.map((b) => <Pill key={b} on={band === b} onClick={() => set("band", b)}>{t(BAND, b)}</Pill>)}
+        </div>
       </div>
 
       {error && <ErrorBox>{error}</ErrorBox>}
+      {loading && !data && <Skeleton />}
       {!loading && data && data.items.length === 0 && (
-        <Empty>Nimic aici. Încarcă o listă și apasă „Rulează potrivirea” în Panou.</Empty>
+        <Empty>
+          {status === "pending"
+            ? <>Nimic în așteptare. Încarcă o listă și rulează potrivirea din <Link href="/app" className="font-medium text-zinc-900 underline decoration-accent decoration-2 underline-offset-4">Panou</Link>.</>
+            : "Nicio potrivire cu această stare."}
+        </Empty>
       )}
 
-      <div className="space-y-2">
-        {data?.items.map((g) => (
-          <Link key={g.group_id} href={`/app/verificare/${g.group_id}`}>
-            <Card className="mb-2 p-4 transition hover:border-emerald-300">
-              <div className="flex flex-wrap items-start justify-between gap-2">
+      {data && data.items.length > 0 && (
+        <ul className="stagger overflow-hidden rounded-xl border border-zinc-200">
+          {data.items.map((g) => (
+            <li key={g.group_id} className="border-b border-zinc-200 last:border-b-0" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 84px" }}>
+              <Link href={`/app/verificare/${g.group_id}`} className="row-link grid gap-x-6 gap-y-2 px-4 py-4 md:grid-cols-[1.1fr_1.1fr_auto] md:items-center md:px-5">
                 <div className="min-w-0">
-                  <div className="truncate font-medium text-zinc-900">{g.title || <span className="italic text-zinc-400">fără titlu</span>}</div>
+                  <div className="truncate font-medium text-zinc-900">{g.title || <span className="italic text-zinc-500">fără titlu</span>}</div>
                   <div className="truncate text-sm text-zinc-500">{g.writers.join(" / ") || "fără autor"}</div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="min-w-0 text-sm">
+                  {g.top ? (
+                    <>
+                      <div className="truncate text-zinc-800"><span className="text-zinc-500">seamănă cu </span>{g.top.title}</div>
+                      <div className="truncate font-mono text-xs tabular-nums text-zinc-500">
+                        scor {nf.format(g.top.total)} · {g.source_codes.join(", ")} · {t(KIND, g.kind)} · {g.line_count} {g.line_count === 1 ? "linie" : "linii"}
+                      </div>
+                    </>
+                  ) : <span className="text-zinc-500">niciun candidat</span>}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 md:justify-end">
+                  {g.flags.map((f) => <Chip key={f} tone="amber">{t(FLAG, f)}</Chip>)}
                   {g.top && <Chip tone={bandTone(g.top.band)}>{t(BAND, g.top.band)}</Chip>}
-                  <Chip tone={statusTone(g.status)}>{t(STATUS, g.status)}</Chip>
+                  {status !== g.status && <Chip tone={statusTone(g.status)}>{t(STATUS, g.status)}</Chip>}
                 </div>
-              </div>
-              {g.top && (
-                <div className="mt-2 text-sm text-zinc-700">
-                  <span className="text-zinc-400">seamănă cu </span>
-                  <span className="font-medium">{g.top.title}</span>
-                  <span className="ml-2 font-mono text-xs text-zinc-400">scor {g.top.total.toFixed(1)}</span>
-                </div>
-              )}
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
-                <span>{g.source_codes.join(", ")}</span>
-                <span>· {t(KIND, g.kind)}</span>
-                <span>· {g.line_count} {g.line_count === 1 ? "linie" : "linii"}</span>
-                <span>· {g.usage_units} utilizări</span>
-                {g.flags.map((f) => <Chip key={f} tone="amber">{t(FLAG, f)}</Chip>)}
-              </div>
-            </Card>
-          </Link>
-        ))}
-      </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       {data && data.total > data.items.length && (
-        <p className="mt-3 text-sm text-zinc-500">Se afișează {data.items.length} din {data.total}.</p>
+        <p className="mt-3 text-sm tabular-nums text-zinc-500">Se afișează {data.items.length} din {data.total}.</p>
       )}
     </>
   );
@@ -89,7 +89,7 @@ function Queue() {
 
 export default function QueuePage() {
   return (
-    <Suspense>
+    <Suspense fallback={<Skeleton />}>
       <Queue />
     </Suspense>
   );

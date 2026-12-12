@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { post, setAuthor, setToken } from "@/lib/api";
 import { btnPrimary, ErrorBox, input } from "@/components/ui";
+import { AuthShell } from "@/components/auth";
 
 const TYPES = [
   { id: "publisher", title: "Editură", text: "Administrezi un catalog cu mai mulți autori." },
@@ -38,17 +39,12 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="grid min-h-dvh place-items-center px-4 py-8">
-      <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-2xl border border-zinc-200 bg-white p-6">
-        <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-emerald-600 text-sm text-white">R</span>
-          Regăsit
-        </Link>
-        <h1 className="text-xl font-semibold">Cont nou</h1>
+    <AuthShell wide title="Cont nou" sub="Alege cum folosești Regăsit.">
+      <form onSubmit={submit} className="space-y-4">
         <div className="grid gap-2 sm:grid-cols-3">
           {TYPES.map((x) => (
-            <button type="button" key={x.id} onClick={() => setType(x.id)}
-              className={`rounded-xl border p-3 text-left ${type === x.id ? "border-emerald-600 bg-emerald-50" : "border-zinc-200 hover:bg-zinc-50"}`}>
+            <button type="button" key={x.id} aria-pressed={type === x.id} onClick={() => setType(x.id)}
+              className={`btn rounded-xl border p-3 text-left transition ${type === x.id ? "border-accent bg-zinc-100" : "border-zinc-200 hover:bg-zinc-50"}`}>
               <div className="text-sm font-semibold text-zinc-900">{x.title}</div>
               <div className="mt-0.5 text-xs text-zinc-500">{x.text}</div>
             </button>
@@ -56,22 +52,23 @@ export default function RegisterPage() {
         </div>
         {error && <ErrorBox>{error}</ErrorBox>}
         <label className="block text-sm font-medium text-zinc-700">Numele tău
-          <input className={`${input} mt-1`} required value={f.name} onChange={set("name")} autoComplete="name" />
+          <input className={`${input} mt-1`} name="name" required value={f.name} onChange={set("name")} autoComplete="name" />
         </label>
         {type !== "author" && (
           <label className="block text-sm font-medium text-zinc-700">{type === "publisher" ? "Numele editurii" : "Numele firmei / agenției"}
-            <input className={`${input} mt-1`} required value={f.account_name} onChange={set("account_name")} />
+            <input className={`${input} mt-1`} name="organization" autoComplete="organization" required value={f.account_name} onChange={set("account_name")} />
           </label>
         )}
         <label className="block text-sm font-medium text-zinc-700">E-mail
-          <input className={`${input} mt-1`} type="email" required value={f.email} onChange={set("email")} autoComplete="email" />
+          <input className={`${input} mt-1`} type="email" name="email" spellCheck={false} required value={f.email} onChange={set("email")} autoComplete="email" />
         </label>
         <label className="block text-sm font-medium text-zinc-700">Parolă (minimum 8 caractere)
-          <input className={`${input} mt-1`} type="password" minLength={8} required value={f.password} onChange={set("password")} autoComplete="new-password" />
+          <input className={`${input} mt-1`} type="password" name="new-password" minLength={8} required value={f.password} onChange={set("password")} autoComplete="new-password" />
         </label>
         <button className={`${btnPrimary} w-full`} disabled={busy}>{busy ? "Se creează…" : "Creează contul"}</button>
-        <p className="text-center text-sm text-zinc-500">Ai deja cont? <Link className="font-medium text-emerald-700" href="/login">Intră</Link></p>
+        <p className="text-xs leading-relaxed text-zinc-500">Creând contul, accepți <Link className="underline underline-offset-4 hover:text-zinc-900" href="/termeni">Termenii</Link> și confirmi că ai citit pagina de <Link className="underline underline-offset-4 hover:text-zinc-900" href="/confidentialitate">Confidențialitate</Link>. Păstrăm doar numele, e-mailul și numele contului.</p>
+        <p className="text-center text-sm text-zinc-500">Ai deja cont? <Link className="font-medium text-zinc-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href="/login">Intră</Link></p>
       </form>
-    </div>
+    </AuthShell>
   );
 }

@@ -55,7 +55,7 @@ export default function SourcesPage() {
       {upError && <ErrorBox>{upError}</ErrorBox>}
       {data && data.items.length === 0 && <Empty>Nicio listă încărcată încă.</Empty>}
 
-      <div className="space-y-3">
+      <div className="stagger space-y-3">
         {data?.items.map((s) => (
           <Card key={s.id} className="p-4">
             <button className="flex w-full flex-wrap items-center justify-between gap-2 text-left" onClick={() => setOpen(open === s.id ? null : s.id)}>
