@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { api, post, type Candidate, type Evidence, type GroupDetail, type Page, type QueueItem } from "@/lib/api";
+import { api, post, type Candidate, type Claim, type Evidence, type GroupDetail, type Page, type QueueItem } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
-import { BAND, FIELD, FLAG, GATE, LEVEL, REASON, STATUS, t } from "@/lib/ro";
+import { ACTION, BAND, FIELD, FLAG, GATE, LEVEL, REASON, STATUS, t } from "@/lib/ro";
 import { bandTone, btnDanger, btnGhost, btnPrimary, Card, Chip, ErrorBox, input, statusTone } from "@/components/ui";
 
 const SHOWN_CELLS = ["Titlu piesa", "Autor", "Textier", "Interpret", "Producator", "Emisiune", "Orchestra", "Spatiu emisie", "Post", "Executii"];
@@ -95,6 +95,20 @@ export default function ReviewPage() {
     [busy, id, reason, reload, goNext],
   );
 
+  const makeClaim = async () => {
+    const work_id = (data as (GroupDetail & { confirmed_work_id?: number | null }) | null)?.confirmed_work_id;
+    if (!work_id) return;
+    setBusy(true);
+    setActError(null);
+    try {
+      const c = await post<Claim>("/claims", { work_id, group_ids: [Number(id)] });
+      router.push(`/app/revendicari/${c.id}`);
+    } catch (e) {
+      setActError(e instanceof Error ? e.message : "Eroare");
+      setBusy(false);
+    }
+  };
+
   const candidates = data?.candidates.slice(0, 3) ?? [];
   const pending = data?.group.status === "pending";
 
@@ -178,6 +192,7 @@ export default function ReviewPage() {
         ) : (
           <>
             <span className="text-sm text-zinc-600">Decizie luată: <strong>{t(STATUS, g.status)}</strong></span>
+            {g.status === "confirmed" && <button className={btnPrimary} disabled={busy} onClick={makeClaim}>Pregătește dosar</button>}
             <button className={`${btnGhost} ml-auto`} disabled={busy} onClick={() => decide("UNDO")}>Anulează decizia <kbd className="hidden md:inline">U</kbd></button>
           </>
         )}
@@ -190,7 +205,7 @@ export default function ReviewPage() {
             {data.decisions.map((d) => (
               <li key={d.id}>
                 <span className="font-mono text-xs text-zinc-400">{new Date(d.ts).toLocaleString("ro-RO")}</span>{" "}
-                <strong>{d.action}</strong> de {d.actor}{d.reason_code ? ` — ${t(REASON, d.reason_code)}` : ""}
+                <strong>{t(ACTION, d.action)}</strong> de {d.actor}{d.reason_code ? ` — ${t(REASON, d.reason_code)}` : ""}
               </li>
             ))}
           </ul>

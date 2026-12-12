@@ -55,3 +55,9 @@ export const CHECK: Record<string, string> = {
 export const ACCOUNT: Record<string, string> = { publisher: "Editură", author: "Autor", manager: "Manager" };
 
 export const t = (map: Record<string, string>, key: string) => map[key] ?? key;
+
+export const CLAIM_STATUS: Record<string, string> = { draft: "Ciornă", ready: "Gata de semnat", handed_over: "Predat titularului" };
+export const OUTCOME: Record<string, string> = { DA: "Da, e opera mea", NU: "Nu e opera mea", NU_STIU: "Nu știu" };
+export const ROLE: Record<string, string> = { admin: "Administrator", reviewer: "Verificator", viewer: "Doar vizualizare" };
+export const SEVERITY: Record<string, string> = { ERROR: "Eroare", WARNING: "Avertisment", INFO: "Informație" };
+export const ACTION: Record<string, string> = { CONFIRM: "Confirmat", REJECT: "Respins", UNSURE: "Nesigur", UNDO: "Anulat" };

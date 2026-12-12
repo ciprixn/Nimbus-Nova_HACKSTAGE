@@ -1,0 +1,25 @@
+"use client";
+import Link from "next/link";
+import { Card, PageTitle } from "@/components/ui";
+import { extraNav, useMe } from "../layout";
+
+export default function MorePage() {
+  const me = useMe();
+  if (!me) return null;
+  return (
+    <>
+      <PageTitle title="Mai mult" />
+      <div className="space-y-2">
+        {extraNav(me).map((n) => (
+          <Link key={n.href} href={n.href}>
+            <Card className="mb-2 flex items-center justify-between p-4 font-medium text-zinc-900">
+              {n.label}
+              <span className="text-zinc-400">›</span>
+            </Card>
+          </Link>
+        ))}
+      </div>
+      <p className="mt-6 text-sm text-zinc-500">{me.user.name} · {me.user.email}</p>
+    </>
+  );
+}

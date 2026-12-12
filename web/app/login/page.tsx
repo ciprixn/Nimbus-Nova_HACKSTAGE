@@ -45,6 +45,7 @@ export default function LoginPage() {
           <input className={`${input} mt-1`} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         <button className={`${btnPrimary} w-full`} disabled={busy}>{busy ? "Se verifică…" : "Intră"}</button>
+        <p className="text-center text-sm text-zinc-500">Nu ai cont? <Link className="font-medium text-emerald-700" href="/inregistrare">Creează unul</Link></p>
       </form>
     </div>
   );

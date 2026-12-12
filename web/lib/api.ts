@@ -16,7 +16,30 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+const AUTHOR_KEY = "regasit_author";
+export const getAuthor = (): { id: number; name: string } | null => {
+  if (typeof window === "undefined") return null;
+  try {
+    return JSON.parse(window.localStorage.getItem(AUTHOR_KEY) ?? "null");
+  } catch {
+    return null;
+  }
+};
+export const setAuthor = (a: { id: number; name: string } | null) => {
+  if (a) window.localStorage.setItem(AUTHOR_KEY, JSON.stringify(a));
+  else window.localStorage.removeItem(AUTHOR_KEY);
+};
+
+// A manager acts for one author at a time: scoped requests carry ?author_id=.
+const UNSCOPED = /^\/(auth|roster|admin|confirm)/;
+function scoped(path: string) {
+  const a = getAuthor();
+  if (!a || UNSCOPED.test(path)) return path;
+  return `${path}${path.includes("?") ? "&" : "?"}author_id=${a.id}`;
+}
+
+export async function api<T>(rawPath: string, init: RequestInit = {}): Promise<T> {
+  const path = scoped(rawPath);
   const headers = new Headers(init.headers);
   const token = getToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -44,6 +67,21 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const post = <T,>(path: string, body?: unknown) =>
   api<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
 
+export const send = <T,>(method: "PUT" | "PATCH" | "DELETE", path: string, body?: unknown) =>
+  api<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+
+export async function download(path: string, fallbackName: string) {
+  const res = await fetch(`${API}${scoped(path)}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+  if (!res.ok) throw new ApiError(res.status, "download", "Descărcarea a eșuat.");
+  const name = /filename="?([^";]+)"?/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export const upload = <T,>(path: string, file: File) => {
   const fd = new FormData();
   fd.append("file", file);
@@ -56,7 +94,7 @@ export type Page<T> = { items: T[]; total: number; page: number; page_size: numb
 
 export type User = { id: number; name: string; email: string; role: "admin" | "reviewer" | "viewer"; is_superuser?: boolean };
 export type Account = { id: number; name: string; type: "publisher" | "author" | "manager" };
-export type Me = { user: User; account: Account; demo: boolean; thresholds_calibrated: boolean };
+export type Me = { user: User; account: Account; home_account?: Account; demo: boolean; thresholds_calibrated: boolean };
 
 export type Stats = {
   sources: number; lines: number; lines_insufficient: number; groups: number;
@@ -97,4 +135,33 @@ export type Decision = {
   actor: string; ts: string; reason_code: string | null; note: string | null;
 };
 export type GroupDetail = { group: QueueItem; lines: Line[]; candidates: Candidate[]; decisions: Decision[] };
-export type Run = { id: number; status: "running" | "done" | "failed"; groups?: number; candidates?: number };
+export type Run = {
+  id: number; status: "running" | "done" | "failed"; groups: number; candidates: number;
+  started_at: string; finished_at: string | null; started_by: string; error: string | null;
+};
+
+export type Confirmation = {
+  id: number; writer_id: number; writer_name: string; expires_at: string;
+  outcome: "DA" | "NU" | "NU_STIU" | null; share_ok: boolean | null; comment: string | null; answered_at: string | null;
+};
+export type Claim = {
+  id: number; work: Work; group_ids: number[]; status: "draft" | "ready" | "handed_over";
+  checklist: { item: string; done: boolean }[]; created_at: string; created_by: string; notice: string;
+  confirmations: Confirmation[]; lines?: Line[]; line_count?: number;
+};
+export type ConfirmLink = { url: string; token: string; qr_svg: string; expires_at: string };
+export type PublicConfirm = {
+  work_title: string; writers: { name: string; pr_share: number | null; is_you: boolean }[];
+  account_name: string; lines_summary: string; expires_at: string; answered: boolean;
+  outcome: "DA" | "NU" | "NU_STIU" | null; notice: string;
+};
+export type ValidationResult = {
+  rule_code: string; severity: "ERROR" | "WARNING" | "INFO"; field: string; message_ro: string; work_id?: number;
+};
+export type AdminUser = User & { active: boolean; account: string; account_type: string };
+export type AuditEvent = {
+  id: number; group_id: number; action: string; work_id: number | null; actor: string; ts: string;
+  reason_code: string | null; note: string | null; prev_hash: string; hash: string;
+};
+export type Settings = { strong_min: number; review_min: number; llm_enabled: boolean; thresholds_calibrated: boolean };
+export type RosterEntry = { id: number; name: string; type: string; email: string | null };
