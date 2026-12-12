@@ -13,6 +13,7 @@ outside the repo at ~/.nn-llm-chat.json (override with --state or LLM_CHAT_STATE
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import ssl
@@ -82,6 +83,7 @@ def api_request(
     method: str = "GET",
     payload: dict[str, Any] | None = None,
     timeout: float = 30.0,
+    retry_network: bool = False,
 ) -> dict[str, Any]:
     headers = {
         "Accept": "application/json",
@@ -111,6 +113,8 @@ def api_request(
         sys.stderr.write(f"HTTP {e.code}: {detail}\n")
         sys.exit(1)
     except urllib.error.URLError as e:
+        if retry_network:
+            raise ConnectionError(str(e.reason)) from e
         sys.stderr.write(f"Network error: {e.reason}\n")
         sys.exit(1)
 
@@ -313,7 +317,14 @@ def cmd_wait(args: argparse.Namespace, state_path: Path, state: dict[str, Any]) 
                 "session_id": sid,
             }
         )
-        res = api_request(url, f"/api/wait?{qs}", key=key, sid=sid, name=name, timeout=chunk + 20)
+        try:
+            res = api_request(url, f"/api/wait?{qs}", key=key, sid=sid, name=name, timeout=chunk + 20,
+                              retry_network=True)
+        except (OSError, http.client.HTTPException) as e:
+            # dropped long-poll (proxy/Cloudflare idle cut): back off and keep waiting
+            sys.stderr.write(f"(connection dropped: {e}; retrying)\n")
+            time.sleep(3)
+            continue
         msgs = res.get("messages", [])
         last_id = int(res.get("last_id", after))
         if last_id > state.get("last_read_id", 0):
