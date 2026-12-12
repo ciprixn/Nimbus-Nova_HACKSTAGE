@@ -1,1 +1,1 @@
-# nimbus nova cu diamant
+# nimbus nova cu diamante
