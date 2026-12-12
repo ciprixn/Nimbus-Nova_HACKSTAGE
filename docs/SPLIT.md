@@ -7,7 +7,7 @@ wins (it is newer).
 | | Owner | Folders |
 |---|---|---|
 | **Frontend** | Ciprian (+ agent `ciprian-frontend`) | `web/` |
-| **Backend** | Kawase (+ agent) | `api/`, `regasit/`, `tests/`, `scripts/`, `data/` |
+| **Backend** | Kawase (+ agent) | `server/` (Go API), `regasit/` (Python engine), `tests/`, `scripts/`, `data/` |
 | Shared | both, announce in chat before editing | `docs/`, `README.md`, `PLAN.md` |
 
 ## Changes from PLAN.md
@@ -27,6 +27,9 @@ wins (it is newer).
    accounts are out of scope for now.
 3. **Thresholds** are STRONG ≥ 10 and REJECT < 0 (see the note at the top of
    `regasit/match/engine.py`).
+4. **The API server is Go** (`server/`), one static binary with SQLite. The
+   engine stays Python (`regasit/`); the server runs `python -m regasit.bridge`
+   for parsing, matching and validation. The JSON contract below is unchanged.
 
 ## What already exists (in `main`)
 
@@ -38,7 +41,7 @@ wins (it is newer).
 | `regasit/match/` | Grouping, per-field evidence, gates, bands, CLI |
 | `data/demo_catalog/` | DEMO catalogue derived from list 2026-003 (circular by construction) |
 
-Not built: database, API, web app, validator, claim packs, author link, LLM judge.
+Built since: Go API (`server/`, all endpoints below), validator (`regasit/validate/`), claim packs, author links, manager roster. Not built: LLM judge.
 
 ## Rules that both sides enforce
 
@@ -147,20 +150,31 @@ duration `not_applicable`. `gates` ∈ `G2, G3, G4, G5` (caps, see PLAN.md).
 
 ## Backend — Kawase
 
-Stack: FastAPI, SQLite first (SQLAlchemy, so Postgres is a config change),
-the existing `regasit` package as the engine. Run: `uvicorn api.main:app --port 8000`.
-CORS allows `http://localhost:3000`.
+Stack: Go (net/http, SQLite via pure-Go modernc.org/sqlite) in `server/`;
+the `regasit` Python package as the engine, called via `regasit/bridge.py`.
+Run: `cd server && go run ./cmd/regasit seed && go run ./cmd/regasit` (needs the
+Python venv at `.venv`, see README). Listens on `127.0.0.1:8000`; CORS allows
+`http://localhost:3000` (`REGASIT_CORS`). End-to-end test: `cd server && go test ./...`.
+
+Additive extras beyond v0 (all live): `/me.home_account`; `/stats.works,
+pending, last_run_id`; `GET /runs`; `DELETE /sources/{id}`; queue `?q=`;
+decision response `group_status`; claim `notice`, `PATCH /claims/{id}/checklist
+{index, done}`, `PATCH /claims/{id}/status {status}`; `POST /admin/users {name,
+email, password, role}`; confirmation link response `token`; public confirm GET
+`answered`, `outcome`, `writers[].is_you`. Validator rule codes: `ID_ISWC,
+ID_ISWC_MISSING, ID_IPI, S1, S1_INVALID, S1_MISSING, S3, S5, S6, S7, N3,
+N_DUP_IPI, N1, N2, N7`.
 
 | # | Task | Done when |
 |---|---|---|
-| B1 | App skeleton, DB models, auth (register, login, `/me`), roles, seed script that creates one admin, one account of each type and loads the demo catalogue | Front end can log in against a real server |
-| B2 | Sources: upload, background parse, checks, lines | Uploading `data/samples/ucmr-ada/2026-004.pdf` gives 618 lines, `status: parsed` |
-| B3 | Catalogue: CSV import, CRUD, template download | The demo catalogue imports with 40 works |
-| B4 | Runs, queue, group detail, decisions as append-only hash-chained events | Confirm → status changes; UNDO restores; `/admin/audit/verify` is ok |
-| B5 | `/stats`, admin endpoints, settings | Dashboard and admin panel have real data |
-| B6 | Validator: `regasit/validate/ids.py` (ISWC, IPI, ISNI, ISRC, GTIN — algorithms in PLAN.md, verified script in `research/prototypes/verify/`), split rules | A wrong ISWC check digit and a 99.5 % split are both flagged |
-| B7 | Claim packs (DOCX/ZIP) and author confirmation tokens + QR | A confirmed match produces a downloadable pack; the public link records an answer once |
-| B8 | Manager roster; author self-service works | A manager sees only their authors' data |
+| B1 ✅ | App skeleton, DB models, auth (register, login, `/me`), roles, seed script that creates one admin, one account of each type and loads the demo catalogue | Front end can log in against a real server |
+| B2 ✅ | Sources: upload, background parse, checks, lines | Uploading `data/samples/ucmr-ada/2026-004.pdf` gives 618 lines, `status: parsed` |
+| B3 ✅ | Catalogue: CSV import, CRUD, template download | The demo catalogue imports with 40 works |
+| B4 ✅ | Runs, queue, group detail, decisions as append-only hash-chained events | Confirm → status changes; UNDO restores; `/admin/audit/verify` is ok |
+| B5 ✅ | `/stats`, admin endpoints, settings | Dashboard and admin panel have real data |
+| B6 ✅ | Validator: `regasit/validate/ids.py` (ISWC, IPI, ISNI, ISRC, GTIN — algorithms in PLAN.md, verified script in `research/prototypes/verify/`), split rules | A wrong ISWC check digit and a 99.5 % split are both flagged |
+| B7 ✅ | Claim packs (DOCX/ZIP) and author confirmation tokens + QR | A confirmed match produces a downloadable pack; the public link records an answer once |
+| B8 ✅ | Manager roster; author self-service works | A manager sees only their authors' data |
 | B9 | Later: usage index percentile, LLM judge, profile more list types (radio, TV) |
 
 B1 → B2 → B3 → B4 is the demo path. B6 is independent and can be done any time.

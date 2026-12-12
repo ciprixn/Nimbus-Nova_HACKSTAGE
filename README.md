@@ -23,14 +23,20 @@ The parser rebuilds the table from the drawn cell borders (see `regasit/ingest/u
 
 ## Backend (API)
 
+Go API server in `server/` + Python engine in `regasit/`.
+
 ```bash
-uv venv -p 3.12 .venv && uv pip install -p .venv -e ".[api,dev]"
-.venv/bin/python -m scripts.seed          # demo users, password "regasit-demo"
-.venv/bin/uvicorn api.main:app --port 8000
-.venv/bin/python -m pytest -q
+uv venv -p 3.12 .venv && uv pip install -p .venv -e ".[dev]"   # engine (Windows: .venv\Scripts\python.exe is found too)
+cd server
+go run ./cmd/regasit seed      # demo users, password "regasit-demo"
+go run ./cmd/regasit           # http://127.0.0.1:8000/api/v1
+go test ./...                  # API end-to-end
+cd .. && .venv/bin/python -m pytest -q   # engine
 ```
 
-Docs at `http://localhost:8000/api/v1/docs`. Contract: `docs/SPLIT.md`.
-Env: `REGASIT_DATA` (db + uploads, default `var/`), `REGASIT_DB`, `REGASIT_SECRET`,
-`REGASIT_CORS` (comma list, default `http://localhost:3000`), `REGASIT_PUBLIC_URL`
-(base for author confirmation links).
+Contract: `docs/SPLIT.md`. Env: `REGASIT_ADDR` (default `127.0.0.1:8000`),
+`REGASIT_DATA` (db + uploads, default `var/`), `REGASIT_DB`, `REGASIT_SECRET`,
+`REGASIT_PYTHON` (default `.venv` python, else `python3`), `REGASIT_ROOT`
+(repo root, auto-detected), `REGASIT_CORS` (comma list, default
+`http://localhost:3000`), `REGASIT_PUBLIC_URL` (base for author links).
+Linux build for the VPS: `cd server && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o regasit ./cmd/regasit`.
