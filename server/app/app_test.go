@@ -40,6 +40,9 @@ func newTC(t *testing.T) *tc {
 	if _, err := a.Seed(); err != nil {
 		t.Fatal(err)
 	}
+	// cleanups run in reverse: stop the server, then close the database so
+	// Windows can delete the temp dir (an open SQLite file cannot be removed)
+	t.Cleanup(func() { a.DB.Close() })
 	srv := httptest.NewServer(a)
 	t.Cleanup(srv.Close)
 	return &tc{t, srv, a}
