@@ -4,6 +4,7 @@
 #   FORCE=1 /opt/regasit/src/deploy/deploy.sh
 set -euo pipefail
 APP=/opt/regasit
+export HOME=${HOME:-/root}   # systemd gives none; go and npm need a cache dir
 SRC=$APP/src
 exec 9>/run/regasit-deploy.lock
 flock -n 9 || { echo "deploy already running"; exit 0; }
