@@ -1043,11 +1043,13 @@ h3,
 }
 .spool span {
   font: 760 clamp(48px, 7vw, 124px)/1 var(--ff-display);
-  letter-spacing: -0.03em;
+  letter-spacing: 0.005em;
 }
 .spool span:nth-child(even) {
-  color: transparent;
-  -webkit-text-stroke: 1.6px var(--pal-dark);
+  /* Paint the opaque fill last to hide overlapping variable-font contours. */
+  color: var(--p1);
+  -webkit-text-stroke: clamp(2px, 0.034em, 3.2px) var(--pal-dark);
+  paint-order: stroke fill;
 }
 .spool svg {
   width: 0.68em;
