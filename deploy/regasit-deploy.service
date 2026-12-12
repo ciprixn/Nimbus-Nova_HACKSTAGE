@@ -1,5 +1,5 @@
 [Unit]
-Description=Regasit deploy (pull origin/main, build, restart)
+Description=Repertus deploy (pull origin/main, build, restart)
 
 [Service]
 Type=oneshot

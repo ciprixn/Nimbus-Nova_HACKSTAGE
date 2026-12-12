@@ -10,7 +10,7 @@ import { Preview } from "@/components/preview";
 import { localPreview } from "@/lib/preview";
 
 export const metadata: Metadata = {
-  title: "Regăsit",
+  title: "Repertus",
   description:
     "Găsește-ți operele în listele de opere neidentificate ale UCMR-ADA.",
 };

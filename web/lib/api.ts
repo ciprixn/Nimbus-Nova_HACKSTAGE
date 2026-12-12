@@ -1,6 +1,6 @@
 import { localPreview } from "./preview";
 
-// Client for the Regăsit API (contract in docs/SPLIT.md).
+// Client for the Repertus API (contract in docs/SPLIT.md).
 
 export const API = process.env.NEXT_PUBLIC_API ?? "http://localhost:8000/api/v1";
 const storage = () => localPreview ? window.sessionStorage : window.localStorage;

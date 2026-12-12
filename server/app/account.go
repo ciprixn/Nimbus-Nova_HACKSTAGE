@@ -218,6 +218,6 @@ func (a *App) exportMe(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	w.Header().Set("Content-Disposition", `attachment; filename="regasit_export.json"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="repertus_export.json"`)
 	return ok(w, map[string]any{"exported_at": nowISO(), "user": u.out(), "accounts": out, "tickets": tickets})
 }

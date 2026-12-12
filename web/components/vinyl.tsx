@@ -20,7 +20,7 @@ export function Vinyl({ className = "" }: { className?: string }) {
             <path id={ring} d="M100 100 m-30 0 a30 30 0 1 1 60 0 a30 30 0 1 1 -60 0" />
           </defs>
           <text fontSize="7.4" fontWeight="600" fill="var(--on-p1)" style={{ fontFamily: "var(--ff-display)" }}>
-            <textPath href={`#${ring}`} textLength="184" lengthAdjust="spacing">Regăsit · confirmat de un om · Regăsit · </textPath>
+            <textPath href={`#${ring}`} textLength="184" lengthAdjust="spacing">Repertus · confirmat de un om · Repertus · </textPath>
           </text>
           <circle cx="100" cy="100" r="15" fill="var(--p3)" />
           <circle cx="100" cy="100" r="3.2" fill="var(--vinyl)" />

@@ -1,5 +1,5 @@
 [Unit]
-Description=Regasit API (Go) + Python engine
+Description=Repertus API (Go) + Python engine
 After=network.target
 
 [Service]

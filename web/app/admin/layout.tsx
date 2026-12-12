@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./console.css";
 
 export const metadata: Metadata = {
-  title: "Administrare · Regăsit",
+  title: "Administrare · Repertus",
   robots: { index: false, follow: false },
 };
 

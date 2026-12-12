@@ -243,7 +243,7 @@ export default function Dashboard() {
             <div className="dash-disc" aria-hidden>
               <div className="lp">
                 <div className="record-label">
-                  <b>Regăsit</b>
+                  <b>Repertus</b>
                   <i />
                   <span>Stereo · 33⅓</span>
                 </div>

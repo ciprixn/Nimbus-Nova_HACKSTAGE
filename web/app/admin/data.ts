@@ -277,7 +277,7 @@ export function csv(rows: Row[], kind: Kind) {
   a.href = URL.createObjectURL(
     new Blob(["\uFEFF" + body], { type: "text/csv;charset=utf-8" }),
   );
-  a.download = "regasit-" + kind + ".csv";
+  a.download = "repertus-" + kind + ".csv";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

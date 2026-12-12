@@ -9,7 +9,7 @@ export const LEGAL_VERSION = "12 decembrie 2026";
 export function Contact() {
   return CONTACT
     ? <a className="font-medium text-zinc-900 underline decoration-primary decoration-2 underline-offset-4" href={`mailto:${CONTACT}`}>{CONTACT}</a>
-    : <>persoana care ți-a dat acces la Regăsit (administratorul contului tău sau echipa Nimbus Nova)</>;
+    : <>persoana care ți-a dat acces la Repertus (administratorul contului tău sau echipa Nimbus Nova)</>;
 }
 
 export function LegalLinks({ className = "" }: { className?: string }) {
@@ -40,7 +40,7 @@ export function LegalShell({ title, lead, children }: { title: string; lead: str
       <a href="#continut" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-on-primary">Sari la conținut</a>
       <header className="border-b border-zinc-200">
         <div className="mx-auto flex h-20 max-w-5xl items-center justify-between px-5">
-          <Link href="/" aria-label="Regăsit, prima pagină"><Brand size={24} /></Link>
+          <Link href="/" aria-label="Repertus, prima pagină"><Brand size={24} /></Link>
           <LegalLinks className="text-sm text-zinc-500" />
         </div>
       </header>

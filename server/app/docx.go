@@ -92,7 +92,7 @@ func claimDocx(work *WorkJ, acc *Account, lines []lineOut, confs []map[string]an
 	var d docx
 	d.h1("Cerere de revendicare — opere neidentificate UCMR-ADA")
 	d.strong(notFiled)
-	d.p("Document pregătit de Regăsit. Potrivirea a fost confirmată de un om; documentul trebuie verificat, semnat olograf și depus personal.")
+	d.p("Document pregătit de Repertus. Potrivirea a fost confirmată de un om; documentul trebuie verificat, semnat olograf și depus personal.")
 	d.h2("Titular")
 	d.p(fmt.Sprintf("%s (%s)", acc.Name, acc.Type))
 	d.h2("Opera")

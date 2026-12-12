@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { Contact, LegalShell, Section } from "@/components/legal";
 
-export const metadata: Metadata = { title: "Confidențialitate · Regăsit" };
+export const metadata: Metadata = { title: "Confidențialitate · Repertus" };
 
 export default function Privacy() {
   return (
     <LegalShell
       title="Confidențialitate"
-      lead="Ce date ajung în Regăsit, de ce, unde stau și cum ceri să fie șterse. Pe scurt: păstrăm doar ce e nevoie ca aplicația să funcționeze și nu trimitem nimic altcuiva."
+      lead="Ce date ajung în Repertus, de ce, unde stau și cum ceri să fie șterse. Pe scurt: păstrăm doar ce e nevoie ca aplicația să funcționeze și nu trimitem nimic altcuiva."
     >
       <Section n="01" title="Cine răspunde de date">
         <p>
-          Regăsit este un <strong>prototip</strong> realizat de echipa Nimbus Nova la HACKSTAGE 2026. Nu este un serviciu comercial și nu are
+          Repertus este un <strong>prototip</strong> realizat de echipa Nimbus Nova la HACKSTAGE 2026. Nu este un serviciu comercial și nu are
           o firmă în spate. Nu este afiliat cu UCMR-ADA.
         </p>
         <p>Pentru orice întrebare despre datele tale, scrie la: <Contact />.</p>
@@ -55,7 +55,7 @@ export default function Privacy() {
 
       <Section n="05" title="Cookie-uri și stocare în browser">
         <p>
-          Regăsit <strong>nu folosește cookie-uri</strong> și nu are niciun instrument de urmărire, de aceea nu vezi un banner de consimțământ.
+          Repertus <strong>nu folosește cookie-uri</strong> și nu are niciun instrument de urmărire, de aceea nu vezi un banner de consimțământ.
           Fonturile sunt servite de pe serverul aplicației, nu de la terți.
         </p>
         <p>În stocarea locală a browserului tău păstrăm doar ce e nevoie pentru funcționare:</p>
@@ -63,7 +63,7 @@ export default function Privacy() {
           <li><code>regasit_token</code>: cheia care te ține conectat. Dispare când ieși din cont.</li>
           <li><code>regasit_platform</code> se păstrează separat în fila consolei de administrare. Sesiunea expiră după 8 ore.</li>
           <li><code>regasit_author</code>: autorul pentru care lucrezi acum, dacă ești manager.</li>
-          <li><code>regasit_theme</code>, <code>regasit_palette</code> și <code>regasit_motion</code>: doar dacă schimbi tema, culorile sau animațiile, ca alegerea să rămână la următoarea vizită.</li>
+          <li><code>regasit_theme</code> și <code>regasit_motion</code>: doar dacă schimbi tema sau animațiile, ca alegerea să rămână la următoarea vizită.</li>
         </ul>
       </Section>
 
@@ -89,7 +89,7 @@ export default function Privacy() {
       </Section>
 
       <Section n="08" title="Minori">
-        <p>Regăsit este făcut pentru oameni care lucrează cu drepturi de autor. Nu este destinat persoanelor sub 16 ani.</p>
+        <p>Repertus este făcut pentru oameni care lucrează cu drepturi de autor. Nu este destinat persoanelor sub 16 ani.</p>
       </Section>
     </LegalShell>
   );

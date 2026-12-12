@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalShell, Section } from "@/components/legal";
 
-export const metadata: Metadata = { title: "Termeni · Regăsit" };
+export const metadata: Metadata = { title: "Termeni · Repertus" };
 
 export default function Terms() {
   return (
     <LegalShell
       title="Termeni de utilizare"
-      lead="Regulile după care folosești Regăsit. Sunt scurte, pentru că aplicația face un singur lucru și nu ia nicio decizie în locul tău."
+      lead="Regulile după care folosești Repertus. Sunt scurte, pentru că aplicația face un singur lucru și nu ia nicio decizie în locul tău."
     >
-      <Section n="01" title="Ce este Regăsit">
+      <Section n="01" title="Ce este Repertus">
         <p>
           Un <strong>prototip</strong> realizat de echipa Nimbus Nova la HACKSTAGE 2026. Compară listele publice de opere neidentificate ale
           UCMR-ADA cu catalogul pe care îl încarci și îți arată unde par să apară operele tale. Nu este afiliat cu UCMR-ADA și nu este aprobat

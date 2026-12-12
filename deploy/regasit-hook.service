@@ -1,5 +1,5 @@
 [Unit]
-Description=Regasit push hook (starts regasit-deploy.service)
+Description=Repertus push hook (starts regasit-deploy.service)
 After=network.target
 
 [Service]

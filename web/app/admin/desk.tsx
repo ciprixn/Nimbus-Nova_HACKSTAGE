@@ -72,7 +72,7 @@ function Mark() {
   return (
     <div className="mark">
       <Equalizer count={8} />
-      Regăsit <small>Admin</small>
+      Repertus <small>Admin</small>
     </div>
   );
 }

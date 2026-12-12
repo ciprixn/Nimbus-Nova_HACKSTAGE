@@ -28,7 +28,7 @@ export function Brand({ size = 34 }: { size?: number }) {
   return (
     <span translate="no" className="brand">
       <Logo size={size} />
-      Regăsit
+      Repertus
     </span>
   );
 }

@@ -1,7 +1,7 @@
 [project]
 name = "regasit"
 version = "0.1.0"
-description = "Regăsit — matches CMO unidentified-works lists against a publisher catalogue"
+description = "Repertus — matches CMO unidentified-works lists against a publisher catalogue"
 requires-python = ">=3.11"
 dependencies = ["pdfplumber>=0.11", "rapidfuzz>=3.9"]
 

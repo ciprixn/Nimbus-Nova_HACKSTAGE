@@ -14,14 +14,14 @@ export function RecordArt({ slide = 0 }: { slide?: number }) {
     <div aria-hidden className={"record-art cover-" + slide}>
       <div className="lp">
         <div className="record-label">
-          <b>Regăsit</b>
+          <b>Repertus</b>
           <i />
           <span>Stereo · 33⅓</span>
         </div>
       </div>
       <div className="sleeve">
         <div className="print-top">
-          <span>Regăsit</span>
+          <span>Repertus</span>
           <span>
             Stereo
             <br />

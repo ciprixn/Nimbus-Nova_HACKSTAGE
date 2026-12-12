@@ -1,4 +1,4 @@
-// Command regasit runs the Regăsit API server.
+// Command regasit runs the Repertus API server.
 //
 //	regasit serve [-addr :8000]   (default)
 //	regasit seed                  demo users + demo catalogue

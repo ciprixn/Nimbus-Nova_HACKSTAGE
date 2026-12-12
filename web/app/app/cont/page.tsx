@@ -20,7 +20,7 @@ export default function AccountPage() {
     setBusy("export");
     setError(null);
     try {
-      await download("/me/export", "regasit_export.json");
+      await download("/me/export", "repertus_export.json");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Descărcarea a eșuat.");
     } finally {

@@ -1,4 +1,4 @@
-// Package app is the Regăsit HTTP API (contract: docs/SPLIT.md).
+// Package app is the Repertus HTTP API (contract: docs/SPLIT.md).
 package app
 
 import (

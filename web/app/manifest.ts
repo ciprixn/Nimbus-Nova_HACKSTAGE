@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Regăsit",
-    short_name: "Regăsit",
+    name: "Repertus",
+    short_name: "Repertus",
     description: "Opere neidentificate UCMR-ADA, potrivite cu catalogul tău.",
     start_url: "/app",
     display: "standalone",

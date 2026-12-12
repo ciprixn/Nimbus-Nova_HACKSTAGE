@@ -350,7 +350,7 @@ func (a *App) downloadClaim(w http.ResponseWriter, r *http.Request) error {
 	}
 	cw.Flush()
 
-	cover := fmt.Sprintf("REGĂSIT — pachet de revendicare #%d\n\n%s.\n\nOpera: %s (%s)\nLinii: %d\nPregătit la: %s UTC de %s\n\n"+
+	cover := fmt.Sprintf("REPERTUS — pachet de revendicare #%d\n\n%s.\n\nOpera: %s (%s)\nLinii: %d\nPregătit la: %s UTC de %s\n\n"+
 		"Aplicația nu depune nimic la UCMR-ADA. Verifică, semnează olograf și depune personal.\n",
 		c.ID, notFiled, work.Title, work.WorkNo, len(lines), time.Now().UTC().Format("2006-01-02 15:04"), c.CreatedBy)
 

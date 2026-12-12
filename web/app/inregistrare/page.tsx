@@ -42,7 +42,7 @@ function RegisterForm() {
   }
 
   return (
-    <AuthShell wide title="Cont nou" sub="Alege cum folosești Regăsit.">
+    <AuthShell wide title="Cont nou" sub="Alege cum folosești Repertus.">
       <form onSubmit={submit} className="space-y-4">
         <div className="grid gap-2 sm:grid-cols-3">
           {TYPES.map((x) => (

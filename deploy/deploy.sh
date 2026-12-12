@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pull origin/main and (re)build + restart Regăsit on the VPS. Run as root by
+# Pull origin/main and (re)build + restart Repertus on the VPS. Run as root by
 # regasit-deploy.service (started by the push hook) or by hand:
 #   FORCE=1 /opt/regasit/src/deploy/deploy.sh
 set -euo pipefail

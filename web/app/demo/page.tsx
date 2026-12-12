@@ -65,8 +65,7 @@ export default function Demo() {
         Toate paginile<span>.</span>
       </h1>
       <p>
-        Demo local · Intri direct în fiecare rol. Modificările rămân pe acest
-        Mac.
+        Demo local · Intri direct în fiecare rol. Datele demonstrative se refac la fiecare pornire a demo-ului.
       </p>
       <div>
         {groups.map(([group, links]) => (

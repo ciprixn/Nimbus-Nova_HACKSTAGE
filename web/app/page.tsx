@@ -26,7 +26,7 @@ const steps = [
   [
     ScanLine,
     "Compară listele",
-    "Încarcă PDF-urile „Neidentificate” de la UCMR-ADA. Regăsit caută titlurile și autorii, inclusiv când lipsesc diacritice sau ordinea numelor diferă.",
+    "Încarcă PDF-urile „Neidentificate” de la UCMR-ADA. Repertus caută titlurile și autorii, inclusiv când lipsesc diacritice sau ordinea numelor diferă.",
   ],
   [
     FileCheck2,
@@ -41,7 +41,7 @@ const faq = [
   ],
   [
     "Cum sunt alese sugestiile?",
-    "Regăsit compară titlurile, variantele lor și numele autorilor. Interpretul poate susține o sugestie, însă numele lui singur nu este suficient.",
+    "Repertus compară titlurile, variantele lor și numele autorilor. Interpretul poate susține o sugestie, însă numele lui singur nu este suficient.",
   ],
   [
     "Pot vedea cât am de încasat?",
@@ -49,11 +49,11 @@ const faq = [
   ],
   [
     "Cine depune dosarul?",
-    "Tu sau reprezentantul tău. Regăsit pregătește documentele după ce confirmi potrivirile. Nu le trimite automat.",
+    "Tu sau reprezentantul tău. Repertus pregătește documentele după ce confirmi potrivirile. Nu le trimite automat.",
   ],
   [
     "Cât costă?",
-    "Prototipul Regăsit este gratuit. Ai nevoie de un cont pentru a păstra catalogul și deciziile tale.",
+    "Prototipul Repertus este gratuit. Ai nevoie de un cont pentru a păstra catalogul și deciziile tale.",
   ],
 ];
 export default function Home() {

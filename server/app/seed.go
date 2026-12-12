@@ -33,7 +33,7 @@ func (a *App) Seed() (string, error) {
 		}
 		return a.createUser(name, email, password, "admin", super, acc, typ, 0)
 	}
-	if _, err := mk("admin@regasit.local", "Administrator", "Regăsit", "publisher", true); err != nil {
+	if _, err := mk("admin@regasit.local", "Administrator", "Repertus", "publisher", true); err != nil {
 		return "", err
 	}
 	pub, err := mk("editura@regasit.local", "Editor Demo", "Editura Demo", "publisher", false)

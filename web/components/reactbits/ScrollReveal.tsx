@@ -183,7 +183,7 @@ const ScrollReveal: React.FC<ScrollRevealProps> = ({
     };
     const mm = gsap.matchMedia();
 
-    // Regăsit: follow the visitor's own motion choice (see lib/motion-pref.ts), not only the system setting.
+    // Repertus: follow the visitor's own motion choice (see lib/motion-pref.ts), not only the system setting.
     mm.add(document.documentElement.dataset.motion === 'off' ? 'not all' : 'all', () => {
       const order = pieces.map((_, index) => index);
       const last = pieces.map(() => -1);

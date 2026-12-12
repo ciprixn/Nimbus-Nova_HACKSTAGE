@@ -1,5 +1,5 @@
 [Unit]
-Description=Regasit web (Next.js)
+Description=Repertus web (Next.js)
 After=network.target regasit-api.service
 
 [Service]
