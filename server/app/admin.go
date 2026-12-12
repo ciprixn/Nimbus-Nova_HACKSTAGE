@@ -169,7 +169,10 @@ func (a *App) adminAddUser(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	var b struct{ Name, Email, Password, Role string }
+	var b struct {
+		Name, Email, Password, Role string
+		AccountID                   int64 `json:"account_id"`
+	}
 	if err := readJSON(r, &b); err != nil {
 		return err
 	}
@@ -180,7 +183,7 @@ func (a *App) adminAddUser(w http.ResponseWriter, r *http.Request) error {
 	if strings.TrimSpace(b.Name) == "" {
 		bad = append(bad, "name")
 	}
-	if len(b.Password) < 8 {
+	if len(b.Password) < 8 || len(b.Password) > 72 {
 		bad = append(bad, "password")
 	}
 	if b.Role != "admin" && b.Role != "reviewer" && b.Role != "viewer" {
@@ -196,10 +199,21 @@ func (a *App) adminAddUser(w http.ResponseWriter, r *http.Request) error {
 	if _, err := a.userBy("email=?", email); err == nil {
 		return fail(409, "email_taken", "Există deja un cont cu această adresă de e-mail.")
 	}
-	nu, err := a.createUser(strings.TrimSpace(b.Name), email, b.Password, b.Role, false, "", "", u.AccountID)
+	target := u.AccountID
+	if b.AccountID != 0 && b.AccountID != target {
+		if !u.IsSuperuser {
+			return fail(403, "forbidden", "Acces interzis.")
+		}
+		if _, err := a.account(b.AccountID); err != nil {
+			return invalid("account_id")
+		}
+		target = b.AccountID
+	}
+	nu, err := a.createUser(strings.TrimSpace(b.Name), email, b.Password, b.Role, false, "", "", target)
 	if err != nil {
 		return err
 	}
+	a.recordAction(u, "user.create", nu.ID, b.Role)
 	return ok(w, nu.out())
 }
 
@@ -228,19 +242,25 @@ func (a *App) adminPatchUser(w http.ResponseWriter, r *http.Request) error {
 	if b.Role != nil && *b.Role != "admin" && *b.Role != "reviewer" && *b.Role != "viewer" {
 		return invalid("role")
 	}
+	if !u.IsSuperuser {
+		var protected bool
+		if err := a.DB.QueryRow("SELECT is_superuser FROM users WHERE id=?", id).Scan(&protected); err != nil {
+			return err
+		}
+		if protected {
+			return fail(403, "forbidden", "Cont protejat.")
+		}
+	}
 	if id == u.ID && ((b.Active != nil && !*b.Active) || (b.Role != nil && *b.Role != "admin")) {
 		return fail(409, "self_lockout", "Nu îți poți retrage propriile drepturi de administrator.")
 	}
-	if b.Role != nil {
-		if _, err := a.DB.Exec("UPDATE users SET role=? WHERE id=?", *b.Role, id); err != nil {
-			return err
-		}
+	if b.Active == nil && b.Role == nil {
+		return invalid("role", "active")
 	}
-	if b.Active != nil {
-		if _, err := a.DB.Exec("UPDATE users SET active=? WHERE id=?", *b.Active, id); err != nil {
-			return err
-		}
+	if _, err := a.DB.Exec("UPDATE users SET role=coalesce(?,role),active=coalesce(?,active) WHERE id=?", b.Role, b.Active, id); err != nil {
+		return err
 	}
+	a.recordAction(u, "user.edit", id, js(b))
 	t, err := a.userBy("id=?", id)
 	if err != nil {
 		return err

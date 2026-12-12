@@ -94,7 +94,7 @@ func openDB(path string) (*sql.DB, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(8)
-	if _, err := db.Exec(schema); err != nil {
+	if _, err := db.Exec(schema + platformSchema); err != nil {
 		return nil, wrapf(err, "schema")
 	}
 	return db, nil
@@ -193,32 +193,41 @@ func (a *App) sign(purpose, payload string) string {
 	return base64.RawURLEncoding.EncodeToString(m.Sum(nil))
 }
 
-// token = base64url("uid.expUnix") + "." + sig
-func (a *App) makeToken(u *User) string {
-	p := base64.RawURLEncoding.EncodeToString([]byte(strconv.FormatInt(u.ID, 10) + "." +
-		strconv.FormatInt(time.Now().Add(tokenTTL).Unix(), 10)))
-	return p + "." + a.sign("auth", p)
+// Keep only a keyed digest in SQLite so an individual session can be revoked.
+func (a *App) issueSession(w http.ResponseWriter, u *User) error {
+	var buf [32]byte
+	if _, err := rand.Read(buf[:]); err != nil {
+		return err
+	}
+	token := base64.RawURLEncoding.EncodeToString(buf[:])
+	ttl := tokenTTL
+	if u.IsSuperuser {
+		ttl = 8 * time.Hour
+	}
+	if _, err := a.DB.Exec("DELETE FROM sessions WHERE expires<=unixepoch()"); err != nil {
+		return err
+	}
+	res, err := a.DB.Exec("INSERT INTO sessions(user_id,digest,created_at,expires) SELECT id,?,?,? FROM users WHERE id=? AND password_hash=? AND active=1", a.sign("session", token), nowISO(), time.Now().Add(ttl).Unix(), u.ID, u.Hash)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return fail(401, "unauthorized", "Autentificare necesară.")
+	}
+	user := u.out()
+	user["is_superuser"] = u.IsSuperuser
+	return ok(w, map[string]any{"token": token, "user": user})
 }
 
-func (a *App) parseToken(tok string) (int64, error) {
-	p, sig, found := strings.Cut(tok, ".")
-	if !found || !hmac.Equal([]byte(sig), []byte(a.sign("auth", p))) {
-		return 0, fail(401, "unauthorized", "Autentificare necesară.")
+func (a *App) logout(w http.ResponseWriter, r *http.Request) error {
+	if _, err := a.currentUser(r); err != nil {
+		return err
 	}
-	raw, err := base64.RawURLEncoding.DecodeString(p)
+	_, err := a.DB.Exec("DELETE FROM sessions WHERE digest=?", a.sign("session", strings.TrimSpace(r.Header.Get("Authorization")[7:])))
 	if err != nil {
-		return 0, fail(401, "unauthorized", "Autentificare necesară.")
+		return err
 	}
-	uid, exp, _ := strings.Cut(string(raw), ".")
-	e, _ := strconv.ParseInt(exp, 10, 64)
-	if time.Now().Unix() > e {
-		return 0, fail(401, "token_expired", "Sesiunea a expirat. Autentifică-te din nou.")
-	}
-	id, err := strconv.ParseInt(uid, 10, 64)
-	if err != nil {
-		return 0, fail(401, "unauthorized", "Autentificare necesară.")
-	}
-	return id, nil
+	return ok(w, map[string]bool{"ok": true})
 }
 
 // ---- request scope --------------------------------------------------------------
@@ -254,11 +263,7 @@ func (a *App) currentUser(r *http.Request) (*User, error) {
 	if len(h) < 7 || !strings.EqualFold(h[:7], "bearer ") {
 		return nil, fail(401, "unauthorized", "Autentificare necesară.")
 	}
-	uid, err := a.parseToken(strings.TrimSpace(h[7:]))
-	if err != nil {
-		return nil, err
-	}
-	u, err := a.userBy("id=?", uid)
+	u, err := a.userBy("id=(SELECT user_id FROM sessions WHERE digest=? AND expires>unixepoch())", a.sign("session", strings.TrimSpace(h[7:])))
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && !u.Active) {
 		return nil, fail(401, "unauthorized", "Cont inexistent sau dezactivat.")
 	}

@@ -42,7 +42,7 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	return ok(w, map[string]any{"token": a.makeToken(u), "user": u.out()})
+	return a.issueSession(w, u)
 }
 
 // createUser makes a new account (when accountID == 0) and its user.
@@ -83,7 +83,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) error {
 	if !u.Active {
 		return fail(403, "inactive", "Contul este dezactivat.")
 	}
-	return ok(w, map[string]any{"token": a.makeToken(u), "user": u.out()})
+	return a.issueSession(w, u)
 }
 
 func (a *App) me(w http.ResponseWriter, r *http.Request) error {

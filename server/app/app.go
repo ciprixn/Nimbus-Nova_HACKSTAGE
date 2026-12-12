@@ -276,7 +276,11 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	a.mux.ServeHTTP(w, r)
+	w.Header().Set("Cache-Control", "private, no-store")
+	sw := &requestStatus{ResponseWriter: w, code: 200}
+	start := time.Now()
+	a.mux.ServeHTTP(sw, r)
+	a.recordRequest(r, sw.code, time.Since(start))
 }
 
 func (a *App) routes() {
@@ -294,6 +298,15 @@ func (a *App) routes() {
 	r("POST /auth/register", a.limit(registerLimit, a.register))
 	r("POST /auth/login", a.limit(loginLimit, a.login))
 	r("GET /me", a.me)
+	r("POST /auth/logout", a.logout)
+	r("GET /support", a.myTickets)
+	r("POST /support", a.openTicket)
+	r("GET /admin/platform/overview", a.platform(a.overview))
+	r("GET /admin/platform/records/{kind}", a.platform(a.records))
+	r("POST /admin/platform/ledger", a.platform(a.addLedger))
+	r("POST /admin/platform/users/{id}", a.platform(a.manageUser))
+	r("PUT /admin/platform/accounts/{id}", a.platform(a.thresholds))
+	r("PUT /admin/platform/tickets/{id}", a.platform(a.answerTicket))
 	r("DELETE /me", a.deleteMe)
 	r("GET /me/export", a.exportMe)
 	r("GET /roster", a.roster)

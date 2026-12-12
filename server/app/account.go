@@ -214,6 +214,10 @@ func (a *App) exportMe(w http.ResponseWriter, r *http.Request) error {
 		m["decisions"], m["claims"] = nn(decisions), nn(claims)
 		out = append(out, m)
 	}
+	tickets, err := a.ticketRows(u.ID)
+	if err != nil {
+		return err
+	}
 	w.Header().Set("Content-Disposition", `attachment; filename="regasit_export.json"`)
-	return ok(w, map[string]any{"exported_at": nowISO(), "user": u.out(), "accounts": out})
+	return ok(w, map[string]any{"exported_at": nowISO(), "user": u.out(), "accounts": out, "tickets": tickets})
 }
