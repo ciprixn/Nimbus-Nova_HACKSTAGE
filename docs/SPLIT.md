@@ -91,7 +91,7 @@ Manager requests that concern one author carry `?author_id=`.
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/catalog/template.csv` | the import template |
-| POST | `/catalog/import` | multipart CSV → `{works, warnings: []}` |
+| POST | `/catalog/import` | multipart file → `{works, warnings: []}`. Accepts the CSV template, other CSV layouts (`;` or tab, UTF-8, Windows-1250 or UTF-16, Romanian or English headers, one line per writer or all writers in one cell) and `.xlsx` (first sheet). Without a work code column, `AUTO-…` codes are derived from title and writers. Errors: 422 `bad_columns`, `bad_csv`, `bad_file` |
 | GET | `/catalog/works` | `?q=&page=` |
 | GET / POST / PUT / DELETE | `/catalog/works/{id}` | `work` = `{id, work_no, title, alt_titles: [], iswc, writers: [{id, last_name, first_name, role, ipi, pr_share}], performers: [], label, nota}` |
 

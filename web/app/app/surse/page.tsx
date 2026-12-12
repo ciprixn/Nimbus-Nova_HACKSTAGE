@@ -10,7 +10,7 @@ const tone = (s: Source["status"]) => (s === "parsed" ? "green" : s === "parsing
 export default function SourcesPage() {
   const { data, error, reload } = useApi<Page<Source>>("/sources");
   const fileRef = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
   const [upError, setUpError] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
 
@@ -21,32 +21,36 @@ export default function SourcesPage() {
     return () => clearInterval(id);
   }, [parsing, reload]);
 
+  // Several lists can be picked at once; they are sent one after another so one bad file does not stop the rest.
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setBusy(true);
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
     setUpError(null);
-    try {
-      await upload<Source>("/sources", file);
-      await reload();
-    } catch (err) {
-      setUpError(err instanceof Error ? err.message : "Eroare");
-    } finally {
-      setBusy(false);
-      if (fileRef.current) fileRef.current.value = "";
+    const failed: string[] = [];
+    for (let i = 0; i < files.length; i++) {
+      setBusy(files.length > 1 ? `Se încarcă ${i + 1} din ${files.length}…` : "Se încarcă…");
+      try {
+        await upload<Source>("/sources", files[i]);
+      } catch (err) {
+        failed.push(`${files[i].name}: ${err instanceof Error ? err.message : "Eroare"}`);
+      }
     }
+    if (failed.length > 0) setUpError(failed.join(" · "));
+    setBusy(null);
+    if (fileRef.current) fileRef.current.value = "";
+    await reload();
   }
 
   return (
     <>
       <PageTitle
         title="Liste UCMR-ADA"
-        sub="Încarcă PDF-urile „Neidentificate” descărcate de pe ucmr-ada.ro. Fiecare fișier este verificat înainte de import."
+        sub="Încarcă PDF-urile „Neidentificate” descărcate de pe ucmr-ada.ro. Poți alege mai multe fișiere odată. Fiecare fișier este verificat înainte de import."
         action={
           <>
-            <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={onFile} />
-            <button className={btnPrimary} disabled={busy} onClick={() => fileRef.current?.click()}>
-              {busy ? "Se încarcă…" : "Încarcă PDF"}
+            <input ref={fileRef} type="file" accept="application/pdf,.pdf" multiple className="hidden" onChange={onFile} />
+            <button className={btnPrimary} disabled={busy !== null} onClick={() => fileRef.current?.click()}>
+              {busy ?? "Încarcă PDF-uri"}
             </button>
           </>
         }

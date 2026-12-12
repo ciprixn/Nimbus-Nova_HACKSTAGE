@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"unicode/utf8"
 )
 
 var CatalogColumns = []string{"work_no", "title", "alt_titles", "iswc", "writer_last_name",
@@ -148,88 +147,19 @@ func multi(s string) []string {
 }
 
 // ImportCSV upserts works by work_no; a re-imported work replaces its writers.
+// The file may be the CSV template, another CSV layout or .xlsx (catalog_formats.go).
 func (a *App) ImportCSV(accountID int64, data []byte) (int, []string, error) {
-	data = bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
-	if !utf8.Valid(data) {
-		return 0, nil, fail(422, "encoding", "Fișierul CSV trebuie să fie în UTF-8.")
-	}
-	cr := csv.NewReader(bytes.NewReader(data))
-	cr.FieldsPerRecord = -1
-	header, err := cr.Read()
+	parsed, warnings, err := ParseCatalog(data)
 	if err != nil {
-		return 0, nil, fail(422, "bad_columns", "Fișierul CSV este gol sau invalid.")
-	}
-	col := map[string]int{}
-	for i, h := range header {
-		col[strings.TrimSpace(h)] = i
-	}
-	var missing []string
-	for _, c := range []string{"work_no", "title", "writer_last_name"} {
-		if _, ok := col[c]; !ok {
-			missing = append(missing, c)
-		}
-	}
-	if len(missing) > 0 {
-		return 0, nil, fail(422, "bad_columns", "Lipsesc coloanele: "+strings.Join(missing, ", ")+".")
-	}
-	get := func(rec []string, c string) string {
-		if i, ok := col[c]; ok && i < len(rec) {
-			return strings.TrimSpace(rec[i])
-		}
-		return ""
-	}
-	type wk struct {
-		w     WorkJ
-		order int
-	}
-	works := map[string]*wk{}
-	var order []string
-	var warnings []string
-	for n := 2; ; n++ {
-		rec, err := cr.Read()
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			return 0, nil, fail(422, "bad_csv", fmt.Sprintf("CSV invalid la rândul %d.", n))
-		}
-		no := get(rec, "work_no")
-		if no == "" {
-			warnings = append(warnings, fmt.Sprintf("rândul %d: lipsește work_no, ignorat", n))
-			continue
-		}
-		cur := works[no]
-		if cur == nil {
-			if get(rec, "title") == "" {
-				warnings = append(warnings, fmt.Sprintf("rândul %d: lucrarea %s nu are titlu", n, no))
-			}
-			cur = &wk{w: WorkJ{WorkNo: no, Title: get(rec, "title"), AltTitles: multi(get(rec, "alt_titles")),
-				ISWC: get(rec, "iswc"), Performers: multi(get(rec, "performers")), Label: get(rec, "label"),
-				Nota: get(rec, "nota")}}
-			works[no] = cur
-			order = append(order, no)
-		}
-		if ln := get(rec, "writer_last_name"); ln != "" {
-			var share *float64
-			if s := get(rec, "pr_share"); s != "" {
-				v, err := strconv.ParseFloat(strings.ReplaceAll(s, ",", "."), 64)
-				if err != nil {
-					warnings = append(warnings, fmt.Sprintf("rândul %d: pr_share %q nu este un număr", n, s))
-				} else {
-					share = &v
-				}
-			}
-			cur.w.Writers = append(cur.w.Writers, WriterJ{LastName: ln, FirstName: get(rec, "writer_first_name"),
-				Role: get(rec, "writer_role"), IPI: get(rec, "writer_ipi"), PRShare: share})
-		}
+		return 0, nil, err
 	}
 	tx, err := a.DB.Begin()
 	if err != nil {
 		return 0, nil, err
 	}
 	defer tx.Rollback()
-	for _, no := range order {
-		w := works[no].w
+	for i := range parsed {
+		w, no := parsed[i], parsed[i].WorkNo
 		if err := upsertWork(tx, accountID, &w); err != nil {
 			return 0, nil, err
 		}
@@ -251,7 +181,7 @@ func (a *App) ImportCSV(accountID int64, data []byte) (int, []string, error) {
 	if err := tx.Commit(); err != nil {
 		return 0, nil, err
 	}
-	return len(order), nn(warnings), nil
+	return len(parsed), nn(warnings), nil
 }
 
 type execer interface {

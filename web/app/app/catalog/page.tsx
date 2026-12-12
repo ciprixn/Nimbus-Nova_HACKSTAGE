@@ -32,12 +32,12 @@ export default function CatalogPage() {
     <>
       <PageTitle
         title="Catalog"
-        sub="Operele tale, cu autorii lor. Cu ele se compară listele."
+        sub="Operele tale, cu autorii lor. Cu ele se compară listele. Poți importa un fișier Excel (.xlsx) sau CSV, cu antetele tale: Titlu, Autor sau Compozitor și Textier, Interpret, ISWC."
         action={
           <div className="flex gap-2">
             <a className={btnGhost} href={`${API}/catalog/template.csv`}>Șablon CSV</a>
-            <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={onFile} />
-            <button className={btnPrimary} onClick={() => fileRef.current?.click()}>Importă CSV</button>
+            <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" onChange={onFile} />
+            <button className={btnPrimary} onClick={() => fileRef.current?.click()}>Importă fișier</button>
           </div>
         }
       />
@@ -48,6 +48,7 @@ export default function CatalogPage() {
         <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <div className="font-medium">{warnings.length} avertismente</div>
           <ul className="mt-1 list-disc pl-5">{warnings.slice(0, 8).map((w) => <li key={w}>{w}</li>)}</ul>
+          {warnings.length > 8 && <div className="mt-1">și încă {warnings.length - 8}</div>}
         </div>
       )}
 
