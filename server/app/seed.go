@@ -53,5 +53,9 @@ func (a *App) Seed() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return fmt.Sprintf("seeded; demo catalogue: %d works, %d warnings; password=%q", works, len(warnings), pw), nil
+	shown := fmt.Sprintf("%q", pw)
+	if os.Getenv("REGASIT_SEED_PASSWORD") != "" {
+		shown = "from REGASIT_SEED_PASSWORD" // never print a real password
+	}
+	return fmt.Sprintf("seeded; demo catalogue: %d works, %d warnings; password %s", works, len(warnings), shown), nil
 }
