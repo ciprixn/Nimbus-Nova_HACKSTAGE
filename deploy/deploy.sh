@@ -46,8 +46,11 @@ cp deploy/regasit-*.service /etc/systemd/system/
 systemctl daemon-reload
 # first run: create the demo logins (password from REGASIT_SEED_PASSWORD in /opt/regasit/env)
 if [[ ! -f $APP/var/regasit.db ]]; then
-  sudo -u regasit env $(grep -v '^#' "$APP/env" | xargs) REGASIT_ROOT="$SRC" REGASIT_DATA="$APP/var" \
-    REGASIT_PYTHON="$APP/venv/bin/python" "$APP/bin/regasit" seed
+  # systemd-run reads the secrets from the env file itself, so they never
+  # appear on a command line, in sudo's log or in the journal
+  systemd-run --quiet --wait --pipe --collect -p User=regasit -p EnvironmentFile="$APP/env" \
+    -p Environment="REGASIT_ROOT=$SRC REGASIT_DATA=$APP/var REGASIT_PYTHON=$APP/venv/bin/python" \
+    "$APP/bin/regasit" seed
 fi
 systemctl restart regasit-api
 [[ -f web/package.json ]] && systemctl enable --now regasit-web && systemctl restart regasit-web
