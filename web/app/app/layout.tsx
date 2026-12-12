@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { LegalLinks } from "@/components/legal";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Brand } from "@/components/ui";
 import { api, getAuthor, getToken, setAuthor, setToken, type Me } from "@/lib/api";
 import { ACCOUNT, t } from "@/lib/ro";
@@ -102,7 +103,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="truncate font-medium text-zinc-900">{me.account.name}</div>
             <div className="truncate text-zinc-500">{t(ACCOUNT, me.account.type)} · {me.user.name}</div>
             <button type="button" onClick={logout} className="mt-2 text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline">Ieși din cont</button>
-            <div className="mt-3 text-xs text-zinc-500"><LegalLinks /></div>
+            <div className="mt-2 flex items-center justify-between text-xs text-zinc-500"><LegalLinks /><ThemeToggle className="-mr-2" /></div>
           </div>
         </aside>
 

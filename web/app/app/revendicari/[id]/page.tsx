@@ -56,7 +56,7 @@ export default function ClaimPage() {
             {c.checklist.map((x, i) => (
               <li key={i}>
                 <label className="flex cursor-pointer items-start gap-3 text-sm">
-                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#ff4f2b]" checked={x.done}
+                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[var(--accent)]" checked={x.done}
                     onChange={(e) => act(() => send("PATCH", `/claims/${c.id}/checklist`, { index: i, done: e.target.checked }))} />
                   <span className={x.done ? "text-zinc-400 line-through" : "text-zinc-800"}>{x.item}</span>
                 </label>

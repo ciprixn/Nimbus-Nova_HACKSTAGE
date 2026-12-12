@@ -3,6 +3,10 @@ import { Fragment, type ReactNode } from "react";
 import { Brand, btnGhost, btnPrimary } from "@/components/ui";
 import { CountUp, Reveal } from "@/components/motion";
 import { LegalLinks } from "@/components/legal";
+import { LandingMotion } from "@/components/landing-motion";
+import ScrollReveal from "@/components/reactbits/ScrollReveal";
+import SplitText from "@/components/reactbits/SplitText";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { LedgerDemo } from "@/components/ledger-demo";
 
 const STEPS = [
@@ -27,12 +31,10 @@ const STATS: [number, string][] = [[3, "liste publice citite"], [2006, "rânduri
 function Section({ id, n, title, children }: { id?: string; n: string; title: ReactNode; children: ReactNode }) {
   return (
     <section id={id} className="mx-auto max-w-6xl scroll-mt-20 border-t border-zinc-200 px-5 py-20 md:py-28">
-      <Reveal>
-        <div className="grid gap-6 md:grid-cols-[10rem_1fr]">
-          <div className="label pt-3">№ {n}</div>
-          <h2 className="font-display max-w-3xl text-4xl leading-[1.02] text-zinc-900 md:text-6xl">{title}</h2>
-        </div>
-      </Reveal>
+      <div className="grid gap-6 md:grid-cols-[10rem_1fr]">
+        <div className="label pt-3">№ {n}</div>
+        <h2 data-split className="font-display max-w-3xl text-4xl leading-[1.04] text-zinc-900 md:text-6xl">{title}</h2>
+      </div>
       <div className="mt-12 md:mt-16">{children}</div>
     </section>
   );
@@ -90,6 +92,7 @@ export default function Landing() {
   return (
     <div className="overflow-x-clip">
       <a href="#continut" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">Sari la conținut</a>
+      <LandingMotion />
       <div aria-hidden className="scroll-progress" />
       <header className="sticky top-0 z-30 border-b border-zinc-200 bg-bg">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
@@ -100,6 +103,7 @@ export default function Landing() {
             <a className="hover:text-zinc-900" href="#principii">Principii</a>
           </nav>
           <div className="flex items-center gap-1">
+            <ThemeToggle />
             <Link href="/login" className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:text-zinc-900">Intră</Link>
             <Link href="/inregistrare" className={`${btnPrimary} min-h-9 py-1.5`}>Creează cont</Link>
           </div>
@@ -133,7 +137,7 @@ export default function Landing() {
             </div>
           </div>
           <div className="enter" style={{ animationDelay: "540ms" }}>
-            <LedgerDemo />
+            <div data-parallax><LedgerDemo /></div>
             <p className="mt-3 text-xs text-zinc-500">Exemplu ilustrativ. Titlurile și numele din animație sunt inventate.</p>
           </div>
         </section>
@@ -150,8 +154,16 @@ export default function Landing() {
           <p className="mx-auto max-w-6xl border-t border-zinc-200 px-5 py-3 text-xs text-zinc-500">Măsurat în testele noastre pe trei liste publice UCMR-ADA, comparate celulă cu celulă cu o extragere independentă.</p>
         </section>
 
+        <section aria-label="Pe scurt" className="mx-auto max-w-6xl px-5 py-24 md:py-36">
+          <ScrollReveal enableBlur={false} baseOpacity={0.16} baseRotation={0} stagger={0.06}
+            wordAnimationEnd="bottom 62%" textClassName="font-display max-w-5xl text-4xl leading-[1.12] text-zinc-900 md:text-6xl md:leading-[1.08]">
+            Listele sunt PDF-uri cu sute sau mii de rânduri. Regăsit citește fiecare rând, îl compară cu operele tale și îți arată doar ce merită privit.
+          </ScrollReveal>
+        </section>
+
         <Section id="cum" n="01" title={<>De la PDF la dosar, <em>în patru pași.</em></>}>
-          <ol className="border-b border-zinc-200">
+          <ol data-steps className="relative border-b border-zinc-200">
+            <li aria-hidden className="absolute inset-y-0 -left-3 w-px origin-top bg-accent md:-left-6" data-steps-line />
             {STEPS.map((s, i) => (
               <Reveal key={s.title} delay={i * 60}>
                 <li className="row-link grid gap-x-6 gap-y-1 border-t border-zinc-200 py-6 md:grid-cols-[10rem_1fr_1.3fr] md:items-baseline">
@@ -190,7 +202,7 @@ export default function Landing() {
           <div className="grid border-y border-zinc-200 md:grid-cols-3">
             {WHO.map((w, i) => (
               <Reveal key={w.title} delay={i * 60} className={`py-8 md:px-8 md:first:pl-0 ${i ? "max-md:border-t md:border-l" : ""} border-zinc-200`}>
-                <h3 className="font-display text-3xl text-zinc-900">{w.title}</h3>
+                <SplitText text={w.title} tag="h3" className="font-display text-3xl text-zinc-900" splitType="chars" delay={28} duration={0.8} mask textAlign="left" rootMargin="-40px" />
                 <p className="mt-3 text-sm leading-relaxed text-zinc-500">{w.text}</p>
               </Reveal>
             ))}
@@ -214,14 +226,14 @@ export default function Landing() {
         <section className="border-t border-zinc-200">
           <div className="mx-auto grid max-w-6xl items-end gap-10 px-5 py-24 md:grid-cols-[1fr_auto] md:py-32">
             <Reveal>
-              <h2 className="font-display max-w-3xl text-5xl leading-[0.98] text-zinc-900 md:text-7xl">Vezi dacă operele tale sunt <em className="text-accent">pe listă.</em></h2>
+              <h2 className="font-display max-w-3xl text-5xl leading-[1.02] text-zinc-900 md:text-7xl">Vezi dacă operele tale sunt <em className="text-accent">pe listă.</em></h2>
               <p className="mt-6 max-w-xl text-lg text-zinc-600">Încarci catalogul și o listă, iar în câteva minute ai prima coadă de verificat.</p>
               <div className="mt-9 flex flex-wrap gap-3">
                 <Link href="/inregistrare" className={`${btnPrimary} min-h-12 px-6 text-base`}>Creează cont</Link>
                 <Link href="/login" className={`${btnGhost} min-h-12 px-6 text-base`}>Intră în cont</Link>
               </div>
             </Reveal>
-            <span aria-hidden className="stamp hidden text-3xl md:inline-block" style={{ padding: "14px 22px 10px", borderWidth: 3, borderRadius: 8 }}>Regăsit</span>
+            <span aria-hidden data-stamp className="stamp hidden text-3xl md:inline-block" style={{ padding: "14px 22px 10px", borderWidth: 3, borderRadius: 8 }}>Regăsit</span>
           </div>
         </section>
       </main>

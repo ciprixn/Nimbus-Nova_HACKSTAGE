@@ -87,7 +87,7 @@ export function Pill({ on, onClick, children }: { on: boolean; onClick: () => vo
 
 export const btn =
   "btn inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:pointer-events-none disabled:opacity-50";
-export const btnPrimary = `${btn} bg-accent text-on-accent hover:bg-[#ff6a4a]`;
+export const btnPrimary = `${btn} bg-accent text-on-accent hover:bg-[var(--accent-hover)]`;
 export const btnGhost = `${btn} border border-zinc-300 text-zinc-800 hover:border-zinc-400 hover:bg-zinc-100`;
 export const btnDanger = `${btn} border border-rose-300 text-rose-700 hover:bg-rose-50`;
 export const link = "font-medium text-zinc-900 underline decoration-accent decoration-2 underline-offset-4 hover:text-accent";

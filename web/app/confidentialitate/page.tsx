@@ -56,10 +56,11 @@ export default function Privacy() {
           Regăsit <strong>nu folosește cookie-uri</strong> și nu are niciun instrument de urmărire, de aceea nu vezi un banner de consimțământ.
           Fonturile sunt servite de pe serverul aplicației, nu de la terți.
         </p>
-        <p>În stocarea locală a browserului tău păstrăm două lucruri, strict pentru funcționare:</p>
+        <p>În stocarea locală a browserului tău păstrăm trei lucruri, strict pentru funcționare:</p>
         <ul>
           <li><code>regasit_token</code>: cheia care te ține conectat. Dispare când ieși din cont.</li>
           <li><code>regasit_author</code>: autorul pentru care lucrezi acum, dacă ești manager.</li>
+          <li><code>regasit_theme</code>: doar dacă alegi tema închisă, ca să rămână așa la următoarea vizită.</li>
         </ul>
       </Section>
 

@@ -68,7 +68,7 @@ export default function AuthorConfirmPage() {
             <>
 {hasShares && (
               <label className="mt-5 flex items-center gap-3 text-sm text-zinc-800">
-                <input type="checkbox" className="h-5 w-5 accent-[#ff4f2b]" checked={shareOk} onChange={(e) => setShareOk(e.target.checked)} />
+                <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={shareOk} onChange={(e) => setShareOk(e.target.checked)} />
                 Cotele de mai sus sunt corecte
               </label>
               )}

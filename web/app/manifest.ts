@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Opere neidentificate UCMR-ADA, potrivite cu catalogul tău.",
     start_url: "/app",
     display: "standalone",
-    background_color: "#0b0a09",
-    theme_color: "#0b0a09",
+    background_color: "#f5f3ee",
+    theme_color: "#f5f3ee",
     lang: "ro",
     icons: [{ src: "/favicon.ico", sizes: "any", type: "image/x-icon" }],
   };

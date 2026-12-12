@@ -73,7 +73,7 @@ export function LedgerDemo() {
             const current = i === cursor;
             return (
               <li key={r.id} className="relative grid grid-cols-[5.6rem_1fr_2.2rem] items-center gap-x-3 border-b border-zinc-200 px-4 py-2 font-mono text-[11px] last:border-b-0 sm:grid-cols-[5.6rem_1.2fr_1fr_2.2rem]"
-                style={{ opacity: done && !r.hit ? 0.38 : 1, background: current ? "rgb(243 239 231 / 0.05)" : undefined, transition: "opacity 250ms ease, background-color 150ms ease" }}>
+                style={{ opacity: done && !r.hit ? 0.38 : 1, background: current ? "color-mix(in srgb, var(--ink) 6%, transparent)" : undefined, transition: "opacity 250ms ease, background-color 150ms ease" }}>
                 {current && <span className="absolute inset-y-0 left-0 w-0.5 bg-accent" />}
                 <span className="tabular-nums text-zinc-400">{r.id}</span>
                 <span className="min-w-0">

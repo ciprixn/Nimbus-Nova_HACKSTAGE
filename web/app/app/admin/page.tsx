@@ -161,7 +161,7 @@ function SettingsTab({ onError }: { onError: (m: string) => void }) {
         <input className={`${input} mt-1`} type="number" step="0.5" placeholder={String(data.review_min)} value={review} onChange={(e) => setReview(e.target.value)} />
       </label>
       <label className="flex items-center gap-3 text-zinc-800">
-        <input type="checkbox" className="h-4 w-4 accent-[#ff4f2b]" checked={data.llm_enabled} onChange={(e) => save({ llm_enabled: e.target.checked })} />
+        <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={data.llm_enabled} onChange={(e) => save({ llm_enabled: e.target.checked })} />
         Folosește un model AI pentru explicații (trimite date către un serviciu extern)
       </label>
       <div className="flex items-center gap-3">
