@@ -31,7 +31,8 @@ export const setAuthor = (a: { id: number; name: string } | null) => {
 };
 
 // A manager acts for one author at a time: scoped requests carry ?author_id=.
-const UNSCOPED = /^\/(auth|roster|admin|confirm)/;
+// The user's own account (erasure, export) is never scoped to an author either.
+const UNSCOPED = /^\/(auth|roster|admin|confirm|me\/export)/;
 function scoped(path: string) {
   const a = getAuthor();
   if (!a || UNSCOPED.test(path)) return path;
@@ -80,6 +81,19 @@ export async function download(path: string, fallbackName: string) {
   a.download = name;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+/** Erases the signed-in user (and the whole account when they are its last admin). Not scoped to an author. */
+export async function deleteAccount() {
+  const res = await fetch(`${API}/me`, { method: "DELETE", headers: { Authorization: `Bearer ${getToken()}` } }).catch(() => null);
+  if (!res) throw new ApiError(0, "network", "Nu pot contacta serverul. Verifică dacă API-ul rulează.");
+  if (!res.ok) {
+    let message = `Eroare ${res.status}`;
+    try { message = (await res.json())?.error?.message_ro ?? message; } catch {}
+    throw new ApiError(res.status, "delete", message);
+  }
+  setToken(null);
+  setAuthor(null);
 }
 
 export const upload = <T,>(path: string, file: File) => {

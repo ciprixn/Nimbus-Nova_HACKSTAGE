@@ -102,7 +102,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="border-t border-zinc-200 p-4 text-sm">
             <div className="truncate font-medium text-zinc-900">{me.account.name}</div>
             <div className="truncate text-zinc-500">{t(ACCOUNT, me.account.type)} · {me.user.name}</div>
-            <button type="button" onClick={logout} className="mt-2 text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline">Ieși din cont</button>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+              <Link href="/app/cont" className="text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline">Contul meu</Link>
+              <button type="button" onClick={logout} className="text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline">Ieși din cont</button>
+            </div>
             <div className="mt-2 flex items-center justify-between text-xs text-zinc-500"><LegalLinks /><span className="-mr-2 flex"><PaletteToggle /><ThemeToggle /></span></div>
           </div>
         </aside>

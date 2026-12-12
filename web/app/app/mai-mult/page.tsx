@@ -21,6 +21,12 @@ export default function MorePage() {
           </Link>
         ))}
       </div>
+      <Link href="/app/cont">
+        <Card className="mt-2 flex items-center justify-between p-4 font-medium text-zinc-900">
+          Contul meu
+          <span className="text-zinc-400">›</span>
+        </Card>
+      </Link>
       <p className="mt-6 text-sm text-zinc-500">{me.user.name} · {me.user.email}</p>
       <p className="mt-3 flex items-center gap-3 text-sm text-zinc-500"><LegalLinks /><PaletteToggle /><ThemeToggle /></p>
     </>

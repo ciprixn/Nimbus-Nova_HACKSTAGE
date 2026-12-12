@@ -27,6 +27,7 @@ export default function Privacy() {
           <li><strong>Răspunsul unui autor</strong> la linkul de confirmare: răspunsul ales, comentariul (dacă scrie unul) și momentul. Autorul nu își face cont.</li>
         </ul>
         <p>Nu cerem și nu păstrăm date bancare, acte de identitate sau CNP. Aplicația nu înregistrează adresa IP.</p>
+        <p>Serverul ține un jurnal tehnic al cererilor: metoda, calea, codul de răspuns și durata, fără adresa IP și fără conținutul cererii. Calea unui link de confirmare apare în acest jurnal.</p>
       </Section>
 
       <Section n="03" title="De ce le folosim">
@@ -73,8 +74,8 @@ export default function Privacy() {
 
       <Section n="07" title="Cum ceri ștergerea sau o copie">
         <p>
-          Ai dreptul să vezi datele tale, să le corectezi, să primești o copie și să ceri ștergerea lor. Deocamdată ștergerea unui cont se
-          face la cerere: scrie la <Contact /> de pe adresa de e-mail a contului și spune ce vrei șters.
+          Ai dreptul să vezi datele tale, să le corectezi, să primești o copie și să ceri ștergerea lor. Din pagina „Contul meu” poți descărca
+          o copie a datelor și poți șterge contul singur, pe loc. Pentru orice altceva, scrie la <Contact /> de pe adresa de e-mail a contului.
         </p>
         <p>
           Dacă ești autor și ai răspuns la un link de confirmare, poți cere ștergerea răspunsului fie editurii care ți l-a trimis, fie nouă.
