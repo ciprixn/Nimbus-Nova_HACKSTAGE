@@ -6,15 +6,19 @@ set -euo pipefail
 APP=/opt/regasit
 export HOME=${HOME:-/root}   # systemd gives none; go and npm need a cache dir
 SRC=$APP/src
-exec 9>/run/regasit-deploy.lock
-flock -n 9 || { echo "deploy already running"; exit 0; }
-
 cd "$SRC"
-git fetch -q origin main
-NEW=$(git rev-parse origin/main)
-CUR=$(cat "$APP/deployed" 2>/dev/null || true)
-if [[ "$NEW" == "$CUR" && "${FORCE:-}" != 1 ]]; then echo "up to date ($NEW)"; exit 0; fi
-git reset -q --hard "$NEW"
+if [[ "${1:-}" != build ]]; then
+  exec 9>/run/regasit-deploy.lock
+  flock -n 9 || { echo "deploy already running"; exit 0; }
+  git fetch -q origin main
+  NEW=$(git rev-parse origin/main)
+  CUR=$(cat "$APP/deployed" 2>/dev/null || true)
+  if [[ "$NEW" == "$CUR" && "${FORCE:-}" != 1 ]]; then echo "up to date ($NEW)"; exit 0; fi
+  git reset -q --hard "$NEW"
+  # this file may just have changed: run the build steps from the new copy (lock fd 9 is inherited)
+  exec "$SRC/deploy/deploy.sh" build "$NEW"
+fi
+NEW=$2
 echo "deploying $NEW"
 
 # engine (Python)
