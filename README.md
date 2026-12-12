@@ -12,6 +12,16 @@
 
 Built by [Nimbus Nova](https://nimbusnova.cc/#projects) for **HACKSTAGE 2026**. The interface is in Romanian.
 
+## Demo trailer
+
+Follow “Stai Treaz” from two festival lists to a draft claim in **1:02**.
+
+https://github.com/user-attachments/assets/7637db72-d7a5-4103-9a13-196b4f50bf31
+
+<sub>Music provided by NoCopyrightSounds · <a href="https://ncs.io/Royalty">Egzod, Maestro Chives, Neoni – Royalty [NCS Release]</a></sub>
+
+## Get started
+
 | Where to start | What you can do |
 | --- | --- |
 | **[Live app · repertus.nimbusnova.cc](https://repertus.nimbusnova.cc/)** | [Create an account](https://repertus.nimbusnova.cc/inregistrare) or [sign in](https://repertus.nimbusnova.cc/login) to work with your own catalogue. |
